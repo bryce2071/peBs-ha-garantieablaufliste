@@ -1,0 +1,264 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "peBs Garantieablaufliste",
+        "description": "Alles, was Garantie hat: Gerät, Kaufpreis, Kaufdatum, gekauft bei, Beginn, Ende und Dauer der Garantie – mit dem Kassenzettel bzw. der Rechnung aus Paperless-ngx zum Ansehen. Vorschläge kommen aus peBs Bestellliste und den Kassenzetteln im peBs Assistenten. Alles Weitere in der Karte."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Ist schon eingerichtet."
+    }
+  },
+  "services": {
+    "daten": {
+      "name": "Daten lesen",
+      "description": "Alles für die Karte: Einträge mit Garantieende und Stand, Vorschläge, Zahlen (nur Antwort).",
+      "fields": {}
+    },
+    "aktualisieren": {
+      "name": "Aktualisieren",
+      "description": "Bestellungen und Kassenzettel neu lesen, erwartete Belege und Belege über die Bestellnummer in Paperless suchen.",
+      "fields": {}
+    },
+    "eintrag": {
+      "name": "Eintrag speichern",
+      "description": "Eintrag anlegen (ohne Kennung) oder ändern; archivieren, zurückholen oder löschen.",
+      "fields": {
+        "id": {
+          "name": "Kennung",
+          "description": "Kennung des Eintrags (leer = neu)."
+        },
+        "aktion": {
+          "name": "Aktion",
+          "description": "speichern (Standard), archivieren, zurueckholen oder loeschen."
+        },
+        "artikel": {
+          "name": "Gerät / Artikel",
+          "description": "Was gekauft wurde."
+        },
+        "menge": {
+          "name": "Menge",
+          "description": "Anzahl gleicher Geräte (Standard 1)."
+        },
+        "kaufpreis": {
+          "name": "Kaufpreis",
+          "description": "Preis in Euro (z. B. 129,99)."
+        },
+        "kaufdatum": {
+          "name": "Kaufdatum",
+          "description": "Tag des Kaufs."
+        },
+        "haendler": {
+          "name": "Gekauft bei",
+          "description": "Händler bzw. Shop."
+        },
+        "start": {
+          "name": "Garantiestart",
+          "description": "Beginn der Garantie (leer = Kaufdatum)."
+        },
+        "dauer_monate": {
+          "name": "Garantiedauer",
+          "description": "Dauer in Monaten."
+        },
+        "ende": {
+          "name": "Garantieende",
+          "description": "Ende von Hand (leer = aus Beginn und Dauer)."
+        },
+        "art": {
+          "name": "Art",
+          "description": "Herstellergarantie, gesetzliche Gewährleistung, Händlergarantie oder Garantieverlängerung."
+        },
+        "person": {
+          "name": "Für",
+          "description": "Für wen das Gerät ist (leer = Familie)."
+        },
+        "seriennummer": {
+          "name": "Seriennummer",
+          "description": "Seriennummer des Geräts."
+        },
+        "bestellnummer": {
+          "name": "Bestellnummer",
+          "description": "Bestell- oder Rechnungsnummer (damit wird der Beleg in Paperless gesucht)."
+        },
+        "notiz": {
+          "name": "Notiz",
+          "description": "Freier Text."
+        },
+        "fall_datum": {
+          "name": "Garantiefall am",
+          "description": "Wann ein Mangel gemeldet wurde."
+        },
+        "fall_notiz": {
+          "name": "Garantiefall",
+          "description": "Was kaputt ist bzw. gemeldet wurde."
+        }
+      }
+    },
+    "beleg": {
+      "name": "Beleg zuordnen",
+      "description": "Dokument aus Paperless zuordnen, entfernen, an den Anfang setzen – oder nach dem Hochladen den neuen Beleg erwarten.",
+      "fields": {
+        "id": {
+          "name": "Kennung",
+          "description": "Kennung des Eintrags."
+        },
+        "aktion": {
+          "name": "Aktion",
+          "description": "dazu (Standard), weg, haupt, erwarten oder nicht_erwarten."
+        },
+        "paperless_id": {
+          "name": "Paperless-Kennung",
+          "description": "Kennung des Dokuments in Paperless."
+        },
+        "titel": {
+          "name": "Titel",
+          "description": "Titel des Dokuments (leer = aus Paperless)."
+        },
+        "haupt": {
+          "name": "Als ersten Beleg",
+          "description": "Den Beleg an den Anfang setzen (Standard an)."
+        }
+      }
+    },
+    "belege_suchen": {
+      "name": "Belege suchen",
+      "description": "Passende Dokumente in Paperless: über Bestellnummer, Betrag, Händler oder einen Suchtext (nur Antwort, nur Administratoren).",
+      "fields": {
+        "id": {
+          "name": "Kennung",
+          "description": "Eintrag, zu dem gesucht wird."
+        },
+        "text": {
+          "name": "Suchtext",
+          "description": "Text im Titel oder Inhalt."
+        },
+        "neueste": {
+          "name": "Neueste dazu",
+          "description": "Zuletzt hinzugefügte Dokumente mit anzeigen."
+        },
+        "artikel": {
+          "name": "Gerät / Artikel",
+          "description": "Für einen noch nicht gespeicherten Eintrag."
+        },
+        "haendler": {
+          "name": "Gekauft bei",
+          "description": "Für einen noch nicht gespeicherten Eintrag."
+        },
+        "kaufpreis": {
+          "name": "Kaufpreis",
+          "description": "Für einen noch nicht gespeicherten Eintrag."
+        },
+        "kaufdatum": {
+          "name": "Kaufdatum",
+          "description": "Für einen noch nicht gespeicherten Eintrag."
+        },
+        "bestellnummer": {
+          "name": "Bestellnummer",
+          "description": "Für einen noch nicht gespeicherten Eintrag."
+        },
+        "menge": {
+          "name": "Menge",
+          "description": "Für einen noch nicht gespeicherten Eintrag."
+        }
+      }
+    },
+    "vorschlag": {
+      "name": "Vorschlag entscheiden",
+      "description": "Vorschlag eintragen, mit geänderten Werten eintragen, verwerfen oder wieder vorschlagen (wie im peBs Assistenten).",
+      "fields": {
+        "key": {
+          "name": "Vorschlag",
+          "description": "Kennung des Vorschlags."
+        },
+        "aktion": {
+          "name": "Aktion",
+          "description": "eintragen, aendern, keine oder wieder."
+        },
+        "werte": {
+          "name": "Werte",
+          "description": "Geänderte Werte (bei aendern)."
+        }
+      }
+    },
+    "einstellungen": {
+      "name": "Einstellungen",
+      "description": "Einstellungen der Garantieablaufliste ändern (nur Administratoren).",
+      "fields": {
+        "nur_admins": {
+          "name": "Nur Administratoren",
+          "description": "Nur Administratoren sehen die Liste und die Belege."
+        },
+        "bald_tage": {
+          "name": "Läuft bald ab",
+          "description": "So viele Tage vor dem Ende gilt eine Garantie als „läuft bald ab“."
+        },
+        "standard_monate": {
+          "name": "Garantiedauer der Vorschläge",
+          "description": "Monate ab Kaufdatum (gesetzliche Gewährleistung: 24)."
+        },
+        "vorschlaege": {
+          "name": "Vorschläge",
+          "description": "Vorschläge aus Bestellungen und Kassenzetteln."
+        },
+        "erinnern": {
+          "name": "Erinnern",
+          "description": "„Garantie läuft bald ab“ im peBs Assistenten."
+        },
+        "min_preis": {
+          "name": "Mindestpreis",
+          "description": "Vorschläge erst ab diesem Preis je Stück."
+        },
+        "gruppen_aus": {
+          "name": "Warengruppen ohne Vorschläge",
+          "description": "Liste der Warengruppen der peBs Bestellliste, die nichts vorschlagen."
+        },
+        "kategorien": {
+          "name": "Kategorien mit Vorschlägen",
+          "description": "Liste der Kategorien der Kassenzettel (peBs Einkäufe), die vorschlagen."
+        }
+      }
+    },
+    "diagnose": {
+      "name": "Diagnose",
+      "description": "Nur Anzahlen: Einträge, Quellen, Belege, Vorschläge (nur Antwort).",
+      "fields": {}
+    },
+    "assistent_offen": {
+      "name": "Offene Entscheidungen",
+      "description": "Für den peBs Assistenten: „Garantie eintragen?“ und „Garantie läuft bald ab“ (nur Antwort).",
+      "fields": {
+        "mit_verworfen": {
+          "name": "Mit Verworfenen",
+          "description": "Auch verworfene Vorschläge und quittierte Hinweise."
+        }
+      }
+    },
+    "assistent_entscheiden": {
+      "name": "Entscheiden",
+      "description": "Für den peBs Assistenten: Antwort zu einem Eintrag unter „Zu entscheiden“.",
+      "fields": {
+        "gruppe": {
+          "name": "Gruppe",
+          "description": "vorschlaege oder bald."
+        },
+        "id": {
+          "name": "Kennung",
+          "description": "Kennung des Eintrags bzw. Vorschlags."
+        },
+        "aktion": {
+          "name": "Aktion",
+          "description": "Gewählte Antwort."
+        },
+        "werte": {
+          "name": "Werte",
+          "description": "Werte aus dem Formular."
+        },
+        "trotzdem": {
+          "name": "Trotzdem",
+          "description": "Nach einer Rückfrage trotzdem speichern."
+        }
+      }
+    }
+  }
+}

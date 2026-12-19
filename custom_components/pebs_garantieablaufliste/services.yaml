@@ -1,0 +1,224 @@
+daten:
+
+aktualisieren:
+
+eintrag:
+  fields:
+    id:
+      example: "g1a2b3c4d"
+      selector:
+        text:
+    aktion:
+      selector:
+        select:
+          options:
+            - speichern
+            - archivieren
+            - zurueckholen
+            - loeschen
+    artikel:
+      example: "Akkuschrauber Muster AS 18"
+      selector:
+        text:
+    menge:
+      selector:
+        number:
+          min: 1
+          max: 999
+          mode: box
+    kaufpreis:
+      example: "129,99"
+      selector:
+        text:
+    kaufdatum:
+      selector:
+        date:
+    haendler:
+      example: "Musterhandel"
+      selector:
+        text:
+    start:
+      selector:
+        date:
+    dauer_monate:
+      selector:
+        number:
+          min: 1
+          max: 600
+          mode: box
+    ende:
+      selector:
+        date:
+    art:
+      selector:
+        select:
+          options:
+            - garantie
+            - gewaehrleistung
+            - haendler
+            - verlaengert
+    person:
+      selector:
+        text:
+    seriennummer:
+      selector:
+        text:
+    bestellnummer:
+      selector:
+        text:
+    notiz:
+      selector:
+        text:
+          multiline: true
+    fall_datum:
+      selector:
+        date:
+    fall_notiz:
+      selector:
+        text:
+
+beleg:
+  fields:
+    id:
+      required: true
+      example: "g1a2b3c4d"
+      selector:
+        text:
+    aktion:
+      selector:
+        select:
+          options:
+            - dazu
+            - weg
+            - haupt
+            - erwarten
+            - nicht_erwarten
+    paperless_id:
+      example: 1234
+      selector:
+        number:
+          min: 1
+          max: 1000000000
+          mode: box
+    titel:
+      selector:
+        text:
+    haupt:
+      selector:
+        boolean:
+
+belege_suchen:
+  fields:
+    id:
+      selector:
+        text:
+    text:
+      selector:
+        text:
+    neueste:
+      selector:
+        boolean:
+    artikel:
+      selector:
+        text:
+    haendler:
+      selector:
+        text:
+    kaufpreis:
+      selector:
+        text:
+    kaufdatum:
+      selector:
+        date:
+    bestellnummer:
+      selector:
+        text:
+    menge:
+      selector:
+        number:
+          min: 1
+          max: 999
+          mode: box
+
+vorschlag:
+  fields:
+    key:
+      required: true
+      example: "b123"
+      selector:
+        text:
+    aktion:
+      required: true
+      selector:
+        select:
+          options:
+            - eintragen
+            - aendern
+            - keine
+            - wieder
+    werte:
+      example: '{"dauer_monate": 36}'
+      selector:
+        object:
+
+einstellungen:
+  fields:
+    nur_admins:
+      selector:
+        boolean:
+    bald_tage:
+      selector:
+        number:
+          min: 1
+          max: 730
+          mode: box
+    standard_monate:
+      selector:
+        number:
+          min: 1
+          max: 600
+          mode: box
+    vorschlaege:
+      selector:
+        boolean:
+    erinnern:
+      selector:
+        boolean:
+    min_preis:
+      selector:
+        text:
+    gruppen_aus:
+      selector:
+        object:
+    kategorien:
+      selector:
+        object:
+
+diagnose:
+
+assistent_offen:
+  fields:
+    mit_verworfen:
+      selector:
+        boolean:
+
+assistent_entscheiden:
+  fields:
+    gruppe:
+      required: true
+      selector:
+        text:
+    id:
+      required: true
+      selector:
+        text:
+    aktion:
+      required: true
+      selector:
+        text:
+    werte:
+      selector:
+        object:
+    trotzdem:
+      selector:
+        boolean:

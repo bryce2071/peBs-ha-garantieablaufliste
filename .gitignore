@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+.ruff_cache/
+.pytest_cache/
+# Echte Belege, Rechnungen und Exporte gehören nicht ins Repo
+*.pdf
+daten/
+export*.json
+diagnose*.json

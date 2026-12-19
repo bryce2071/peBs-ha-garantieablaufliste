@@ -1,0 +1,264 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "peBs Garantieablaufliste",
+        "description": "Everything with a warranty: item, price, purchase date, shop, start, end and period of the warranty – with the receipt or invoice from Paperless-ngx to view. Suggestions come from peBs Bestellliste and the receipts in peBs Assistent. Everything else in the card."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already set up."
+    }
+  },
+  "services": {
+    "daten": {
+      "name": "Read data",
+      "description": "Everything for the card: entries with warranty end and status, suggestions, counts (response only).",
+      "fields": {}
+    },
+    "aktualisieren": {
+      "name": "Refresh",
+      "description": "Re-read orders and receipts, look for expected receipts and receipts by order number in Paperless.",
+      "fields": {}
+    },
+    "eintrag": {
+      "name": "Save entry",
+      "description": "Create an entry (without id) or change it; archive, restore or delete.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Entry id (empty = new)."
+        },
+        "aktion": {
+          "name": "Action",
+          "description": "save (default), archive, restore or delete."
+        },
+        "artikel": {
+          "name": "Item",
+          "description": "What was bought."
+        },
+        "menge": {
+          "name": "Quantity",
+          "description": "Number of identical items (default 1)."
+        },
+        "kaufpreis": {
+          "name": "Price",
+          "description": "Price in euros (e.g. 129.99)."
+        },
+        "kaufdatum": {
+          "name": "Purchase date",
+          "description": "Day of purchase."
+        },
+        "haendler": {
+          "name": "Bought at",
+          "description": "Shop or retailer."
+        },
+        "start": {
+          "name": "Warranty start",
+          "description": "Start of the warranty (empty = purchase date)."
+        },
+        "dauer_monate": {
+          "name": "Warranty period",
+          "description": "Period in months."
+        },
+        "ende": {
+          "name": "Warranty end",
+          "description": "End set by hand (empty = from start and period)."
+        },
+        "art": {
+          "name": "Type",
+          "description": "Manufacturer warranty, statutory warranty, retailer warranty or extended warranty."
+        },
+        "person": {
+          "name": "For",
+          "description": "Who the item is for (empty = family)."
+        },
+        "seriennummer": {
+          "name": "Serial number",
+          "description": "Serial number of the item."
+        },
+        "bestellnummer": {
+          "name": "Order number",
+          "description": "Order or invoice number (used to find the receipt in Paperless)."
+        },
+        "notiz": {
+          "name": "Note",
+          "description": "Free text."
+        },
+        "fall_datum": {
+          "name": "Claim date",
+          "description": "When a defect was reported."
+        },
+        "fall_notiz": {
+          "name": "Claim",
+          "description": "What is broken or was reported."
+        }
+      }
+    },
+    "beleg": {
+      "name": "Assign receipt",
+      "description": "Assign a Paperless document, remove it, make it the first one – or expect a new receipt after uploading.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Entry id."
+        },
+        "aktion": {
+          "name": "Action",
+          "description": "add (default), remove, first, expect or stop expecting."
+        },
+        "paperless_id": {
+          "name": "Paperless id",
+          "description": "Id of the document in Paperless."
+        },
+        "titel": {
+          "name": "Title",
+          "description": "Title of the document (empty = from Paperless)."
+        },
+        "haupt": {
+          "name": "As first receipt",
+          "description": "Put the receipt first (default on)."
+        }
+      }
+    },
+    "belege_suchen": {
+      "name": "Search receipts",
+      "description": "Matching Paperless documents by order number, amount, shop or search text (response only, admins only).",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Entry to search for."
+        },
+        "text": {
+          "name": "Search text",
+          "description": "Text in title or content."
+        },
+        "neueste": {
+          "name": "Include newest",
+          "description": "Also list recently added documents."
+        },
+        "artikel": {
+          "name": "Item",
+          "description": "For an entry not saved yet."
+        },
+        "haendler": {
+          "name": "Bought at",
+          "description": "For an entry not saved yet."
+        },
+        "kaufpreis": {
+          "name": "Price",
+          "description": "For an entry not saved yet."
+        },
+        "kaufdatum": {
+          "name": "Purchase date",
+          "description": "For an entry not saved yet."
+        },
+        "bestellnummer": {
+          "name": "Order number",
+          "description": "For an entry not saved yet."
+        },
+        "menge": {
+          "name": "Quantity",
+          "description": "For an entry not saved yet."
+        }
+      }
+    },
+    "vorschlag": {
+      "name": "Decide suggestion",
+      "description": "Add a suggestion, add it with changed values, discard it or suggest it again (as in peBs Assistent).",
+      "fields": {
+        "key": {
+          "name": "Suggestion",
+          "description": "Id of the suggestion."
+        },
+        "aktion": {
+          "name": "Action",
+          "description": "add, change, none or again."
+        },
+        "werte": {
+          "name": "Values",
+          "description": "Changed values (with change)."
+        }
+      }
+    },
+    "einstellungen": {
+      "name": "Settings",
+      "description": "Change the settings of the warranty list (admins only).",
+      "fields": {
+        "nur_admins": {
+          "name": "Admins only",
+          "description": "Only admins see the list and the receipts."
+        },
+        "bald_tage": {
+          "name": "Expires soon",
+          "description": "Days before the end that count as expiring soon."
+        },
+        "standard_monate": {
+          "name": "Period of suggestions",
+          "description": "Months from purchase (statutory warranty: 24)."
+        },
+        "vorschlaege": {
+          "name": "Suggestions",
+          "description": "Suggestions from orders and receipts."
+        },
+        "erinnern": {
+          "name": "Remind",
+          "description": "“Warranty expires soon” in peBs Assistent."
+        },
+        "min_preis": {
+          "name": "Minimum price",
+          "description": "Suggestions only from this price per item."
+        },
+        "gruppen_aus": {
+          "name": "Groups without suggestions",
+          "description": "List of peBs Bestellliste groups that suggest nothing."
+        },
+        "kategorien": {
+          "name": "Categories with suggestions",
+          "description": "List of receipt categories (peBs Einkäufe) that suggest."
+        }
+      }
+    },
+    "diagnose": {
+      "name": "Diagnostics",
+      "description": "Counts only: entries, sources, receipts, suggestions (response only).",
+      "fields": {}
+    },
+    "assistent_offen": {
+      "name": "Open decisions",
+      "description": "For peBs Assistent: “Add warranty?” and “Warranty expires soon” (response only).",
+      "fields": {
+        "mit_verworfen": {
+          "name": "Include discarded",
+          "description": "Also discarded suggestions and acknowledged notices."
+        }
+      }
+    },
+    "assistent_entscheiden": {
+      "name": "Decide",
+      "description": "For peBs Assistent: answer for an entry under “To decide”.",
+      "fields": {
+        "gruppe": {
+          "name": "Group",
+          "description": "suggestions or soon."
+        },
+        "id": {
+          "name": "Id",
+          "description": "Id of the entry or suggestion."
+        },
+        "aktion": {
+          "name": "Action",
+          "description": "Chosen answer."
+        },
+        "werte": {
+          "name": "Values",
+          "description": "Values from the form."
+        },
+        "trotzdem": {
+          "name": "Anyway",
+          "description": "Save anyway after a question."
+        }
+      }
+    }
+  }
+}

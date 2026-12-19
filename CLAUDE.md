@@ -1,0 +1,72 @@
+# Hinweise für Claude
+
+## Versionsnummern und Releases
+
+- Jede Änderung an `custom_components/` bekommt eine neue Versionsnummer `x.y.z`: Fehlerbehebung → z, neue Funktion → y, große Umstellung → x.
+- Die Nummer steht an diesen Stellen und muss überall gleich sein (der Test `tests/test_paket.py` prüft das):
+  - `custom_components/pebs_garantieablaufliste/manifest.json` („version“)
+  - `custom_components/pebs_garantieablaufliste/const.py` (`VERSION`)
+  - `custom_components/pebs_garantieablaufliste/frontend/pebs-garantieablaufliste-karte.js` (`VERSION` – muss die erste
+    Zuweisung `…VERSION = "x.y.z"` der Datei bleiben; die Stand-Nummer von pdf.js heißt deshalb `PDFJS_STAND`)
+- Nach dem Push auf `main` legt die Action „Release“ (`.github/workflows/release.yml`) Tag und GitHub-Release mit dieser Nummer an (ohne „v“). Die Commit-Texte seit dem letzten Release werden zu den Release-Notes – deshalb als Betreff „x.y.z: Was ist neu“ und darunter kurz auf Deutsch, was sich ändert.
+- Ohne neue Nummer gibt es kein Release, und der Marketplace in Home Assistant bietet kein Update an. Tags und Releases nicht von Hand anlegen oder verschieben.
+- In Home Assistant installieren: warten, bis GitHub das Release zeigt (`git ls-remote --tags origin`), dann im Marketplace `update_information` und `download` für dieses Repo, danach Home Assistant neu starten.
+- Neue Funktionen in der Karte immer auch in den zugeklappten Erklärungen beschreiben („Wichtig zu wissen“, „Was bedeuten die Einstellungen?“).
+
+## Datenschutz
+
+- Das Repo ist öffentlich: keine echten Geräte, Händler, Beträge, Bestell- oder Seriennummern, Dokumenttitel oder Namen in Code, Tests, Kommentaren oder Commits. Beispiele in `tests/conftest.py` und den Tests sind frei erfunden (Musterhandel, Musterstadt).
+- Echte Daten nur in Home Assistant prüfen – für Zahlen reicht `pebs_garantieablaufliste.diagnose` (nur Anzahlen).
+- In Paperless wird nur gelesen (`quellen.Paperless`: Liste, Suche, Angaben, Datei). Belege suchen und zuordnen nur Administratoren (`kern.async_dienst`); die Beleg-Ansicht (`__init__.BelegAnsicht`) zeigt Nicht-Administratoren nur Belege der Liste und nichts, wenn „Nur Administratoren“ an ist (`kern.beleg_erlaubt`).
+
+## Aufbau
+
+- Reine Logik ohne Home Assistant (`python -m pytest tests`): `logik.py`
+  - Fristen: `monate_plus` (§ 188 BGB, Monatsende), `monate_zwischen` (ein Tag Spielraum), `dauer_text`, `rest_text`.
+  - Speicher: `speicher_sauber` (`eintraege`, `verworfen`, `gesehen`, `erwartet`, `einstellungen`), `eintrag_sauber`,
+    `beleg_sauber`; Einträge mit Kennung `g` + 8 Hex.
+  - Ändern: `eintrag_setzen` (nur übergebene Felder, leerer Text leert; `dauer_monate` oder `dauer` + `einheit`; `ende`
+    = `ende_hand`), `eintrag_aktion` (archivieren, zurueckholen, loeschen – ein gelöschter Vorschlag kommt nicht wieder),
+    `beleg_setzen` (dazu, weg → `beleg_nicht`, haupt, erwarten, nicht_erwarten), `einstellungen_setzen`.
+  - Stand: `berechnen` (beginn, ende, ende_von hand|dauer, status aktiv|bald|abgelaufen|offen|archiviert, rest, fortschritt,
+    Links für Amazon), `auswerten` (sortierte Liste, Zähler, Vorschläge, Entscheidungen, Warengruppen, Kategorien).
+  - Vorschläge: `vorschlaege_bilden` (Bestellliste-Zeile `b<i>`, Kassenzettel-Position `k<pid>:<nr>:<Cent>`;
+    `_schon_da` gegen vorhandene Einträge), `vorschlag_eintragen`, `vorschlag_verwerfen`.
+  - Assistent: `entscheidungen` (Gruppen `vorschlaege` und `bald`), `entscheiden` (eintragen, aendern, keine, wieder;
+    ok, fall, archivieren, wieder) – ein Vorschlag, dessen Kennung schon ein Eintrag trägt, wird nicht zweimal eingetragen.
+  - Belege: `betrag_schreibweisen`, `treffer_bewerten` (Punkte und „warum“; schon anders zugeordnete nach hinten),
+    `erwartet_zuordnen` (nach dem Hochladen), `auto_beleg_waehlen` (über die Bestellnummer, nur eindeutig).
+- Home-Assistant-Teil: `quellen.py` (Paperless-ngx über den Zugang der Paperless-ngx-Integration, peBs Bestellliste,
+  Kassenzettel aus dem Assistenten, Kategorien aus peBs Einkäufe, Personen), `kern.py` (Speicher, Takt, Signale,
+  Dienste, Belegsuche, Fundstelle der Karte), `__init__.py` (Dienste mit Rechteprüfung, Websocket `…/ort` und
+  `…/abonnieren`, Beleg-Ansicht, Karte), `sensor.py`, `config_flow.py`, Karte in `frontend/` (mit pdf.js in
+  `frontend/pdfjs`, dieselben Dateien wie im peBs Assistenten).
+- Rechnen läuft im Hintergrund-Thread auf Kopien (`Kern._rechnen`).
+- Takt: stündlich alles; das Signal `pebs_assistent_neu` liest nach 90 s die Kassenzettel und erwartete Belege; solange
+  ein Beleg erwartet wird, alle 5 Minuten Paperless ansehen; nach jedem Speichern eines Eintrags kurz darauf die Suche
+  über die Bestellnummer.
+
+## Zusammenspiel mit anderen peBs-Integrationen (dort mitziehen, wenn sich etwas ändert)
+
+- **peBs Assistent:** „Zu entscheiden“ über `assistent_offen` (Gruppen `vorschlaege`, `bald`; Einträge mit `felder`
+  inkl. `auswahl`, `aktionen` mit `haupt`/`formular`, `paperless_id` für das Dokument im Eintrag, `verworfen` mit
+  „wieder“) und `assistent_entscheiden` – Aufbau siehe README des Assistenten. Hochladen über
+  `window.pebsAssistent.oeffnen(hass, { ansicht: "hochladen", titel, zurueck: <Pfad>?pebs_garantie=<id>, zurueckText,
+  herkunft })` – vorher `beleg` mit `aktion: erwarten`. Sprung zu den Entscheidungen mit `{ ansicht: "entscheiden",
+  ziel: DOMAIN, gruppe }`. Kassenzettel mit `pebs_assistent.einkauf_belege` (Felder `id`, `paperless_id`, `datum`,
+  `person`, `einkauf.haendler`, `einkauf.filiale`, `einkauf.datum`, `einkauf.positionen[]` mit `name`, `text`, `preis`,
+  `menge`, `einheit`, `typ`, `kategorie`, `fuer`). Signal `pebs_assistent_neu`.
+- **peBs Bestellliste:** `bestellliste.bestellungen` (Felder `i`, `s`, `o`, `d`, `a`, `q`, `p`, `g`, `w`, `x`
+  storniert, `r` zurückgesendet, `e`/`eb` erstattet – Datum oder true).
+- **peBs Einkäufe:** `pebs_einkaeufe.kategorien` (`kategorien[]` mit `id`, `name`) – sonst die Namen aus `const.KATEGORIE_NAMEN`.
+- **Paperless-ngx-Integration:** Zugang aus `entry.data` (`url`, `api_key`, `verify_ssl`) wie in peBs Gehaltsabrechnungen;
+  Filter `content__icontains`, `title_content`, `title__icontains`, `correspondent__name__icontains`, `ordering=-added`.
+- Karte: die Bausteine „Position halten“, „Rückmeldung beim Speichern“, „Animierter Aktualisieren-Knopf“, „✕ zum Leeren“,
+  „Markieren und kopieren“ und „Weitergeben“ sind dieselben wie in allen peBs-Karten (übernommen aus peBs
+  Gehaltsabrechnungen 1.9.0, dort aus peBs Kostenaufstellung) – Änderungen dort hierher mitziehen.
+
+## Position halten (gemeinsamer Baustein)
+
+- `PebsPosition` ist in allen peBs-Karten gleich. Eingebunden mit `PebsPosition.anbinden(this.shadowRoot)` direkt nach
+  `attachShadow`. Von selbst rollt die Karte nur über `PebsPosition.zeigen(el)` – kein `scrollIntoView`, nie von selbst
+  ganz nach oben; `{ oben: true }` nur für Sprünge aus einer anderen Karte (Link mit Parameter).
