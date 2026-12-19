@@ -660,10 +660,14 @@ def _gesetzt(wert: Any) -> bool:
 
 
 def _schon_da(v: dict[str, Any], eintraege: list[dict[str, Any]]) -> bool:
-    """Steht derselbe Kauf schon in der Liste (aus dem Vorschlag oder von Hand eingetragen)?"""
+    """Steht derselbe Kauf schon in der Liste (aus dem Vorschlag oder von Hand eingetragen)?
+    Ein Eintrag aus einer anderen Zeile derselben Quelle (z. B. ein zweiter Artikel derselben Bestellung oder
+    desselben Kassenzettels) ist ein anderer Kauf, auch bei gleichem Preis oder ähnlichem Namen – außer die Zeile
+    ist wörtlich gleich (z. B. zwei Mails zur selben Bestellung)."""
     vd = zu_datum(v["kaufdatum"])
     for e in eintraege:
-        if (e.get("quelle") or {}).get("key") == v["key"]:
+        q = e.get("quelle") or {}
+        if q.get("key") == v["key"]:
             return True
         ed = zu_datum(e.get("kaufdatum"))
         if not vd or not ed or abs((vd - ed).days) > 5:
@@ -671,6 +675,11 @@ def _schon_da(v: dict[str, Any], eintraege: list[dict[str, Any]]) -> bool:
         gleicher_preis = e.get("kaufpreis") is not None and v["kaufpreis"] is not None and (
             abs(e["kaufpreis"] - v["kaufpreis"]) < 0.01 or abs(e["kaufpreis"] - v["einzelpreis"]) < 0.01)
         nah = aehnlich(e["artikel"], v["artikel"])
+        if q.get("key") and q.get("art") == v["quelle"]:
+            if vd == ed and e.get("kaufpreis") is not None and abs(e["kaufpreis"] - v["kaufpreis"]) < 0.01 \
+                    and nah >= 0.8:
+                return True
+            continue
         if (gleicher_preis and nah >= 0.2) or nah >= 0.5:
             return True
         if v.get("paperless_id") and any(b["paperless_id"] == v["paperless_id"] for b in e.get("belege") or []) \

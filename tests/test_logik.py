@@ -257,6 +257,25 @@ def test_vorschlag_schon_von_hand_eingetragen():
     assert logik.vorschlaege_bilden(sp, zeilen, [], HEUTE) == []
 
 
+def test_zweiter_artikel_derselben_bestellung_bleibt_vorschlag():
+    """Gleicher Preis oder ähnlicher Name in derselben Bestellung ist ein anderer Kauf – eine wörtlich gleiche Zeile
+    (z. B. aus einer zweiten Mail zur selben Bestellung) aber nicht."""
+    sp = _sp()
+    zeilen = [
+        bestellung(1, "Schrankkorpus Muster 100×201 cm", 320.0, "2026-09-09", menge=4, nummer="MH-77"),
+        bestellung(2, "Spiegelpaneele Muster 100×201 cm", 320.0, "2026-09-09", menge=4, nummer="MH-77"),
+        bestellung(3, "Akku-Ventilator Muster 18 V Solo", 51.25, "2026-04-09", nummer="MH-78"),
+        bestellung(4, "Akku-Kompressor Muster 18 V Solo", 43.0, "2026-04-09", nummer="MH-78"),
+        bestellung(5, "Bohrmaschine Muster B1", 79.0, "2026-11-01"),
+        bestellung(6, "Bohrmaschine Muster B1", 79.0, "2026-11-01"),  # dieselbe Zeile doppelt
+    ]
+    v = {x["key"]: x for x in logik.vorschlaege_bilden(sp, zeilen, [], HEUTE)}
+    assert sorted(v) == ["b1", "b2", "b3", "b4", "b5"]
+    for k in ("b1", "b3", "b5"):
+        assert logik.vorschlag_eintragen(sp, v[k], {}, ZEIT)["ok"]
+    assert sorted(x["key"] for x in logik.vorschlaege_bilden(sp, zeilen, [], HEUTE)) == ["b2", "b4"]
+
+
 def test_vorschlaege_aus():
     sp = _sp(vorschlaege=False)
     assert logik.vorschlaege_bilden(sp, [bestellung(1, "Monitor", 199.0, "2026-11-01")], [], HEUTE) == []
