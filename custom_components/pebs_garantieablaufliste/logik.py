@@ -1075,8 +1075,12 @@ def treffer_bewerten(ziel: dict[str, Any], dokumente: list[dict[str, Any]],
     return aus
 
 
-def verknuepft(sp: dict[str, Any]) -> set[int]:
-    return {b["paperless_id"] for e in sp["eintraege"].values() for b in e["belege"]}
+def verknuepft(sp: dict[str, Any], bestellnummer: Any = "") -> set[int]:
+    """Paperless-Kennungen, die schon an einem Eintrag hängen. Mit Bestellnummer nur die an Einträgen einer anderen
+    (oder keiner) Bestellung – eine Rechnung gilt für alle Artikel derselben Bestellung."""
+    nr = txt(bestellnummer, 80).casefold()
+    return {b["paperless_id"] for e in sp["eintraege"].values() for b in e["belege"]
+            if not nr or txt(e.get("bestellnummer"), 80).casefold() != nr}
 
 
 def _zeit(iso: Any) -> datetime | None:

@@ -198,6 +198,28 @@ async def test_beleg_ueber_bestellnummer_und_nach_dem_hochladen(hass):
 
 
 @laufen
+async def test_eine_rechnung_fuer_alle_artikel_derselben_bestellung(hass):
+    kern = await _einrichten(hass)
+    docs = [dokument(30, "Rechnung Musterhandel", "2026-11-03", korrespondent="Musterhandel"),
+            dokument(31, "Rechnung Musterladen", "2026-11-03", korrespondent="Musterladen")]
+    kern.paperless = FalschesPaperless(docs, {30: "Bestellnummer MH-5150 Schrank Paneele",
+                                              31: "Auftrag ML-0815, Rückfrage zu MH-9999"})
+    angaben = {"kaufdatum": "2026-11-01", "dauer_monate": 24, "haendler": "Musterhandel"}
+    a = await _dienst(hass, "eintrag", {"artikel": "Schrank", "bestellnummer": "MH-5150", **angaben})
+    b = await _dienst(hass, "eintrag", {"artikel": "Paneele", "bestellnummer": "MH-5150", **angaben})
+    c = await _dienst(hass, "eintrag", {"artikel": "Lampe", "bestellnummer": "ML-0815", **angaben})
+    d = await _dienst(hass, "eintrag", {"artikel": "Kabel", "bestellnummer": "MH-9999", **angaben})
+    await kern.aktualisieren("test", {"belege"})
+    belege = {k: [x["paperless_id"] for x in kern.sp["eintraege"][v["id"]]["belege"]]
+              for k, v in {"a": a, "b": b, "c": c, "d": d}.items()}
+    assert belege == {"a": [30], "b": [30], "c": [31], "d": []}  # d: Nr. 31 gehört schon zu einer anderen Bestellung
+    r = await _dienst(hass, "belege_suchen", {"id": b["id"], "text": "Rechnung"})
+    treffer = {t["paperless_id"]: t for t in r["treffer"]}
+    assert "gehoert_zu" not in treffer[30] and treffer[31]["gehoert_zu"] == "Lampe"
+    kern.async_stop()
+
+
+@laufen
 async def test_belege_suchen_geordnet(hass):
     kern = await _einrichten(hass)
     docs = [dokument(20, "Kontoauszug November", "2026-11-30", typ="Kontoauszug"),

@@ -67,7 +67,8 @@ Karte).
 - **Kassenzettel-Vorschlag:** der Kassenzettel ist gleich der Beleg.
 - **Bestellnummer:** Einträge mit Bestellnummer und ohne Beleg sucht die Integration in Paperless (Inhalt enthält die
   Nummer) – je Eintrag höchstens einmal die Woche. Zugeordnet wird nur, was eindeutig ist (ein Dokument, sonst genau
-  eine Rechnung). Ein entfernter Beleg wird nicht noch einmal von selbst zugeordnet.
+  eine Rechnung). Eine Rechnung über mehrere Artikel kommt zu allen Einträgen derselben Bestellung; ein Dokument, das
+  schon an einer anderen Bestellung hängt, nicht. Ein entfernter Beleg wird nicht noch einmal von selbst zugeordnet.
 - **Beleg suchen** (nur Administratoren): passende Dokumente – Bestellnummer, Betrag in allen Schreibweisen
   („1.299,00“, „1299,00“ …), Händler (Absender oder Titel) und die zuletzt hinzugefügten –, geordnet danach, was passt
   (Bestellnummer, Betrag, Händler, Datum nahe am Kauf, Art Rechnung/Kassenzettel). Mit Suchtext: Titel oder Inhalt.

@@ -35,7 +35,8 @@
   - Assistent: `entscheidungen` (Gruppen `vorschlaege` und `bald`), `entscheiden` (eintragen, aendern, keine, wieder;
     ok, fall, archivieren, wieder) – ein Vorschlag, dessen Kennung schon ein Eintrag trägt, wird nicht zweimal eingetragen.
   - Belege: `betrag_schreibweisen`, `treffer_bewerten` (Punkte und „warum“; schon anders zugeordnete nach hinten),
-    `erwartet_zuordnen` (nach dem Hochladen), `auto_beleg_waehlen` (über die Bestellnummer, nur eindeutig).
+    `erwartet_zuordnen` (nach dem Hochladen), `auto_beleg_waehlen` (über die Bestellnummer, nur eindeutig;
+    `verknuepft(sp, bestellnummer)` lässt den Beleg derselben Bestellung für alle ihre Artikel zu).
 - Home-Assistant-Teil: `quellen.py` (Paperless-ngx über den Zugang der Paperless-ngx-Integration, peBs Bestellliste,
   Kassenzettel aus dem Assistenten, Kategorien aus peBs Einkäufe, Personen), `kern.py` (Speicher, Takt, Signale,
   Dienste, Belegsuche, Fundstelle der Karte), `__init__.py` (Dienste mit Rechteprüfung, Websocket `…/ort` und

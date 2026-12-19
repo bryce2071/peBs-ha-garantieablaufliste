@@ -222,7 +222,6 @@ class Kern:
                       and (not e["beleg_gesucht"] or e["beleg_gesucht"] < grenze)]
         kandidaten.sort(key=lambda e: e["beleg_gesucht"] or "")
         meldungen: list[str] = []
-        schon = logik.verknuepft(self.sp)
         for e in kandidaten[:AUTO_SUCHE_JE_LAUF]:
             try:
                 docs = await self.paperless.suchen({"content__icontains": e["bestellnummer"]}, "bestellnummer", 10)
@@ -230,11 +229,11 @@ class Kern:
                 fehler.append(str(err))
                 break
             e["beleg_gesucht"] = zeit
+            schon = logik.verknuepft(self.sp, e["bestellnummer"])  # dieselbe Bestellung darf denselben Beleg haben
             wahl = logik.auto_beleg_waehlen(e, [d for d in docs if d["paperless_id"] not in schon])
             if wahl:
                 logik.beleg_setzen(self.sp, {"id": e["id"], "aktion": "dazu", **{k: wahl.get(k) for k in (
                     "paperless_id", "titel", "datum", "typ", "korrespondent")}, "von": "auto"}, zeit)
-                schon.add(wahl["paperless_id"])
                 meldungen.append(f"Beleg „{wahl['titel'] or wahl['paperless_id']}“ → „{e['artikel']}“")
         return meldungen
 
@@ -420,8 +419,9 @@ class Kern:
             await mit({"ordering": "-added"}, "neu", "zuletzt hinzugefügt", 10)
         if fehler and not gefunden:
             return {"ok": False, "fehler": "; ".join(fehler)}
+        nr = logik.txt(ziel.get("bestellnummer"), 80).casefold()
         belegt = {b["paperless_id"]: e["artikel"] for e in self.sp["eintraege"].values() for b in e["belege"]
-                  if e["id"] != eid}
+                  if e["id"] != eid and not (nr and logik.txt(e.get("bestellnummer"), 80).casefold() == nr)}
         treffer = logik.treffer_bewerten(ziel, list(gefunden.values()), belegt)[:30]
         return {"ok": True, "treffer": treffer, "gesucht": gesucht, "fehler": "; ".join(fehler),
                 "hinweis": "" if treffer else "Nichts Passendes in Paperless gefunden."}
