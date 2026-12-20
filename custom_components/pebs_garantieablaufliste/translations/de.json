@@ -259,6 +259,16 @@
           "description": "Nach einer Rückfrage trotzdem speichern."
         }
       }
+    },
+    "verbund_suchen": {
+      "name": "Verbund: Garantien suchen",
+      "description": "Für die Zentrale im peBs Assistenten (peBs-Verbund): Garantien zu Bezügen anderer Integrationen (Bestellnummer, Paperless-Beleg, Dokument im Assistenten) – liest nur.",
+      "fields": {
+        "bezuege": {
+          "name": "Bezüge",
+          "description": "Liste wie [\"bestellnr:302-0000000-0000000\"]."
+        }
+      }
     }
   }
 }

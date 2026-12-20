@@ -1160,3 +1160,61 @@ def diagnose(sp: dict[str, Any], erg: dict[str, Any]) -> dict[str, Any]:
                                   for q in ("bestellung", "kassenzettel")},
         "verworfen": len(sp["verworfen"]), "gesehen": len(sp["gesehen"]), "erwartet": len(sp["erwartet"]),
     }
+
+
+# ---------------------------------------------------------------- peBs-Verbund (ab 1.2.0)
+
+def verbund_bezuege(e: dict[str, Any]) -> list[str]:
+    """Bezüge einer Garantie für die Zentrale im peBs Assistenten: Bestellnummer, Paperless-Belege, Dokument im
+    Assistenten (Kassenzettel), schwach der Händler."""
+    aus: list[str] = []
+    nr = re.sub(r"\s+", "", str(e.get("bestellnummer") or "")).upper()
+    if len(re.sub(r"[^A-Z0-9]", "", nr)) >= 5:
+        aus.append(f"bestellnr:{nr}")
+    for b in e.get("belege") or []:
+        if b.get("paperless_id"):
+            aus.append(f"paperless:{b['paperless_id']}")
+    dok = str((e.get("quelle") or {}).get("dok") or "")
+    if re.fullmatch(r"d[0-9a-z]{2,39}", dok):
+        aus.append(f"dokument:{dok}")
+    h = " ".join(str(e.get("haendler") or "").split()).lower()
+    if h:
+        aus.append(f"haendler:{h[:60]}")
+    return list(dict.fromkeys(aus))
+
+
+def verbund_suchen(liste: list[dict[str, Any]], bezuege: Any, karte: str) -> list[dict[str, Any]]:
+    """Garantien zu Bezügen anderer Integrationen (Bestellnummer, Paperless-Beleg, Dokument im Assistenten)."""
+    wunsch: dict[str, str] = {}
+    for t in bezuege if isinstance(bezuege, list) else []:
+        art, _, wert = str(t or "").partition(":")
+        art = art.strip().lower()
+        if art == "bestellnr":
+            k = re.sub(r"[^A-Z0-9]", "", wert.upper())
+            if len(k) >= 5:
+                wunsch[f"bestellnr:{k}"] = str(t)
+        elif art in ("paperless", "dokument") and wert.strip():
+            wunsch[f"{art}:{wert.strip().lower()}"] = str(t)
+    if not wunsch:
+        return []
+    aus = []
+    for e in liste:
+        eigene = {}
+        for b in verbund_bezuege(e):
+            art, _, wert = b.partition(":")
+            k = re.sub(r"[^A-Z0-9]", "", wert.upper()) if art == "bestellnr" else wert.lower()
+            eigene[f"{art}:{k}"] = b
+        treffer = next((wunsch[k] for k in eigene if k in wunsch), None)
+        if not treffer:
+            continue
+        stand = {"aktiv": "Garantie läuft", "bald": "läuft bald ab", "abgelaufen": "abgelaufen",
+                 "offen": "Ende unbekannt", "archiviert": "archiviert"}.get(e.get("status") or "", "")
+        ende = str(e.get("ende") or "")
+        teile = [f"bis {ende[8:10]}.{ende[5:7]}.{ende[:4]}" if len(ende) >= 10 else "", stand,
+                 txt(e.get("haendler"), 60)]
+        aus.append({"art": "garantie", "id": e["id"], "titel": f"Garantie: {txt(e.get('artikel'), 120)}",
+                    "text": " · ".join(t for t in teile if t), "datum": e.get("kaufdatum") or None,
+                    "bezug": treffer, "stark": True, "link": {"karte": karte, "parameter": {"pebs_garantie": e["id"]}}})
+        if len(aus) >= 25:
+            break
+    return aus

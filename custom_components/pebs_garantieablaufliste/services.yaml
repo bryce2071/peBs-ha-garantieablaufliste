@@ -222,3 +222,11 @@ assistent_entscheiden:
     trotzdem:
       selector:
         boolean:
+
+verbund_suchen:
+  fields:
+    bezuege:
+      required: true
+      example: '["bestellnr:302-0000000-0000000"]'
+      selector:
+        object:

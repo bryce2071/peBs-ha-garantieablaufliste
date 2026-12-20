@@ -259,6 +259,16 @@
           "description": "Save anyway after a question."
         }
       }
+    },
+    "verbund_suchen": {
+      "name": "Network: find warranties",
+      "description": "For the hub in peBs Assistent (peBs network): warranties matching references of other integrations (order number, Paperless receipt, Assistent document) – read only.",
+      "fields": {
+        "bezuege": {
+          "name": "References",
+          "description": "List like [\"bestellnr:302-0000000-0000000\"]."
+        }
+      }
     }
   }
 }

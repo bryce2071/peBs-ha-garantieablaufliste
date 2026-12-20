@@ -71,3 +71,12 @@
 - `PebsPosition` ist in allen peBs-Karten gleich. Eingebunden mit `PebsPosition.anbinden(this.shadowRoot)` direkt nach
   `attachShadow`. Von selbst rollt die Karte nur über `PebsPosition.zeigen(el)` – kein `scrollIntoView`, nie von selbst
   ganz nach oben; `{ oben: true }` nur für Sprünge aus einer anderen Karte (Link mit Parameter).
+
+## peBs-Verbund (ab 1.2.0)
+
+- Zentrale im peBs Assistenten (ab 1.69.0, Beschreibung dort in `docs/verbund.md`). Dienst `verbund_suchen` (nur
+  Antwort, `logik.verbund_suchen`): Bezüge `bestellnr:`, `paperless:`, `dokument:` → Garantien (titel, text mit Ende und
+  Stand, Link `pebs_garantie`). `logik.verbund_bezuege` (Bestellnummer, Paperless-Belege, Kassenzettel im Assistenten
+  über `quelle.dok`, schwach der Händler) – in der Karte gleich als `_verbundBezuege`. Karte: gemeinsamer Baustein
+  `PebsVerbund` (gleich in allen peBs-Karten, nach „Weitergeben“) in den aufgeklappten Details eines Geräts. Keine
+  eigenen Einträge im Verbund (kein `verbund_eintraege`) – „läuft bald ab“ hat keine gleiche Sache woanders.

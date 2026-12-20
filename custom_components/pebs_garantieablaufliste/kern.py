@@ -39,6 +39,8 @@ from .const import (
     SPEICHER_SCHLUESSEL,
     SPEICHER_VERSION,
     START_VERZOEGERUNG_S,
+    VERBUND_KARTE,
+    VERBUND_NAME,
     VERSION,
 )
 
@@ -291,6 +293,10 @@ class Kern:
             return self.daten(admin)
         if name == "aktualisieren":
             return await self.aktualisieren("hand")
+        if name == "verbund_suchen":  # peBs-Verbund (ab 1.2.0), nur lesen
+            return {"ok": True, "name": VERBUND_NAME, "karte": VERBUND_KARTE,
+                    "treffer": logik.verbund_suchen((self.erg or {}).get("eintraege") or [], d.get("bezuege"),
+                                                    VERBUND_KARTE)}
         if name == "eintrag":
             aktion = logik.txt(d.get("aktion"), 20) or "speichern"
             if aktion == "speichern":

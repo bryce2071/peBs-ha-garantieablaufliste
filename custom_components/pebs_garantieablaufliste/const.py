@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "pebs_garantieablaufliste"
 NAME = "peBs Garantieablaufliste"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 REPO = "https://github.com/bryce2071/peBs-ha-garantieablaufliste"
 
 SPEICHER_VERSION = 1
@@ -101,5 +101,10 @@ DIENSTE = (
     "diagnose",
     "assistent_offen",
     "assistent_entscheiden",
+    "verbund_suchen",
 )
-NUR_ANTWORT = ("daten", "belege_suchen", "diagnose", "assistent_offen")
+NUR_ANTWORT = ("daten", "belege_suchen", "diagnose", "assistent_offen", "verbund_suchen")
+# peBs-Verbund (ab 1.2.0): Zentrale im peBs Assistenten (docs/verbund.md dort) – Garantien zu Bezügen anderer
+# Integrationen (Bestellnummer, Paperless-Beleg, Dokument im Assistenten)
+VERBUND_NAME = "peBs Garantieablaufliste"
+VERBUND_KARTE = "custom:pebs-garantieablaufliste-karte"
