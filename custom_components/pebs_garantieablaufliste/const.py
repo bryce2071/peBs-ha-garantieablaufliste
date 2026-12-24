@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "pebs_garantieablaufliste"
 NAME = "peBs Garantieablaufliste"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 REPO = "https://github.com/bryce2071/peBs-ha-garantieablaufliste"
 
 SPEICHER_VERSION = 1
