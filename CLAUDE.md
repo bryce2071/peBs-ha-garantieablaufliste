@@ -83,3 +83,12 @@
   über `quelle.dok`, schwach der Händler) – in der Karte gleich als `_verbundBezuege`. Karte: gemeinsamer Baustein
   `PebsVerbund` (gleich in allen peBs-Karten, nach „Weitergeben“) in den aufgeklappten Details eines Geräts. Keine
   eigenen Einträge im Verbund (kein `verbund_eintraege`) – „läuft bald ab“ hat keine gleiche Sache woanders.
+
+## Aus peBs Geräteverwaltung (ab 2.0.0)
+
+- Führend ist peBs Geräteverwaltung (Wunsch des Nutzers): `sp["eintraege"]` ist nur ein Abbild von
+  `pebs_geraeteverwaltung.garantie_daten`. `kern._geraete_holen` vor jeder Änderung und jedem Lauf, `_geraete_melden`
+  schreibt Geändertes (`logik.geaenderte` gegen `_abbild`) mit `garantie_speichern` ans Gerät. Beim ersten Mal gehen
+  einmalig alle Einträge hinüber (`erstmals`), Merker `sp["aus_geraeten"]`. Kennungen: g1234abcd ↔ v1234abcd.
+- Läuft die Geräteverwaltung nicht, zeigt die Liste den letzten Stand und nimmt keine Änderungen an. Neue Felder: dort in
+  `logik._ZU_GERAET` und hier in `eintrag_sauber` ergänzen. In der Karte kein Formular mehr (`_zumGeraet`).

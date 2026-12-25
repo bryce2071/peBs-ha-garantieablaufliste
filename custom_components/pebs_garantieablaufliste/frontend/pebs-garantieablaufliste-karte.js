@@ -15,7 +15,7 @@
  */
 (() => {
   const TAG = "pebs-garantieablaufliste-karte";
-  const VERSION = "1.2.1";
+  const VERSION = "2.0.0";
   if (customElements.get(TAG)) return;
   const DOMAIN = "pebs_garantieablaufliste";
   const HERKUNFT = "peBs Garantieablaufliste";
@@ -3004,7 +3004,7 @@
       root.innerHTML = `<style>${STIL}</style><ha-card>
         <div class="kopf"><ha-icon icon="mdi:shield-check-outline"></ha-icon><div class="t">${esc(this._c.titel)}
           <div class="stand">${esc(teile.join(" · "))}</div></div>
-          <button class="rund ${this._form?.art === "neu" ? "an" : ""}" data-aktion="neu" title="Neuer Eintrag" aria-label="Neuer Eintrag"><ha-icon icon="mdi:plus"></ha-icon></button>
+          <button class="rund ${this._form?.art === "neu" ? "an" : ""}" data-aktion="neu" title="${this._d.aus_geraeten ? "Neues Gerät in der Geräteverwaltung" : "Neuer Eintrag"}" aria-label="Neuer Eintrag"><ha-icon icon="mdi:plus"></ha-icon></button>
           <button class="rund" data-aktion="aktualisieren" data-pebs-ak="${st.laeuft ? "laeuft" : ""}" data-pebs-ak-text="Wird gelesen …|Gelesen|Nicht gelesen" title="Bestellungen und Kassenzettel neu lesen, Belege in Paperless suchen" aria-label="Aktualisieren"><ha-icon icon="mdi:refresh"></ha-icon></button>
           ${this._admin() ? `<button class="rund ${this._einst ? "an" : ""}" data-aktion="einst" title="Einstellungen" aria-label="Einstellungen"><ha-icon icon="mdi:cog-outline"></ha-icon></button>` : ""}
         </div>
@@ -3158,7 +3158,7 @@
       if (x.fall) zeile("Garantiefall", [x.fall.datum ? `am ${datum(x.fall.datum)}` : "", x.fall.notiz].filter(Boolean).join(": "), true);
       zeile("Notiz", x.notiz, true);
       if (x.archiviert) zeile("Im Archiv seit", zeit(x.archiviert));
-      const knoepfe = [
+      const knoepfe = this._d.aus_geraeten ? [`<button class="k haupt" data-aktion="bearbeiten|${esc(x.id)}"><ha-icon icon="mdi:pencil-outline"></ha-icon>In der Geräteverwaltung bearbeiten</button>`] : [
         `<button class="k" data-aktion="bearbeiten|${esc(x.id)}"><ha-icon icon="mdi:pencil-outline"></ha-icon>Bearbeiten</button>`,
         x.status === "archiviert"
           ? `<button class="k" data-aktion="eintragAktion|${esc(x.id)}|zurueckholen"><ha-icon icon="mdi:archive-arrow-up-outline"></ha-icon>Zurückholen</button>`
@@ -3422,17 +3422,18 @@
     _hilfeAllgemein() {
       const tage = this._d?.einstellungen?.bald_tage ?? 60;
       return this._hilfe("allgemein", "Wichtig zu wissen", [
+        this._d?.aus_geraeten && "<b>Die Liste entsteht aus der Geräteverwaltung (neu in 2.0):</b> Kaufdatum, Preis, Händler, Garantiedauer, Garantieende und Garantiefall stehen am Gerät in peBs Geräteverwaltung. Diese Liste zeigt daraus alle Geräte mit Kaufdatum oder Garantieangabe und erinnert dich vor dem Ablauf. <b>+</b> und „Bearbeiten“ springen dorthin; ausmustern und löschen geht ebenfalls dort. Übernimmst du hier einen Kauf-Vorschlag oder ordnest einen Beleg zu, landet das gleich am Gerät.",
         "<b>Dazu in anderen Integrationen (neu in 1.2):</b> Aufgeklappt steht unter einem Gerät zugeklappt „Dazu in anderen Integrationen: …“, wenn die Zentrale im peBs Assistenten (ab 1.69) etwas dazu findet – über Bestellnummer, Belege und Kassenzettel: die Bestellung in peBs Bestellliste, die Zahlung in peBs Kontoauszüge, Dokumente, Claude-Fragen und Aufgaben. Antippen zeigt alles, „Öffnen“ springt hin. Umgekehrt zeigen Bestellungen, Buchungen und Dokumente dort die Garantie von hier.",
         "<b>Claude antworten (neu in 1.1):</b> Hast du Claude über „Claude fragen“ zu einem Eintrag gefragt, steht unter der letzten Antwort <b>Antworten</b>. Das Feld öffnet sich genau dort; deine Antwort geht als weitere Frage zum selben Eintrag, und Claude sieht dazu seine Antwort davor.",
         "<b>Was hier steht:</b> jedes Gerät bzw. jeder Artikel mit Garantie – Kaufpreis, Kaufdatum, gekauft bei, Garantiestart, Garantieende und Garantiedauer, dazu der Kassenzettel bzw. die Rechnung. Oben die Filter (Aktiv, Läuft bald ab, Abgelaufen, Ohne Beleg, Archiv, Alle), die Suche (Gerät, Händler, Seriennummer, Bestellnummer, Notiz) und die Sortierung.",
-        "<b>Eintragen:</b> mit <b>+</b> oben. Pflicht ist nur das Gerät; für das Garantieende braucht es Kaufdatum (oder Garantiestart) und Dauer – oder du trägst das Ende direkt ein, wie es auf der Garantiekarte steht. Die Knöpfe „6 Monate … 5 Jahre“ setzen die Dauer. „Speichern & Beleg hochladen“ springt danach gleich in den peBs Assistenten.",
+        !this._d?.aus_geraeten && "<b>Eintragen:</b> mit <b>+</b> oben. Pflicht ist nur das Gerät; für das Garantieende braucht es Kaufdatum (oder Garantiestart) und Dauer – oder du trägst das Ende direkt ein, wie es auf der Garantiekarte steht. Die Knöpfe „6 Monate … 5 Jahre“ setzen die Dauer. „Speichern & Beleg hochladen“ springt danach gleich in den peBs Assistenten.",
         "<b>Garantieende</b> = Beginn (Garantiestart, sonst Kaufdatum) plus Dauer, so wie das Gesetz die Frist rechnet: gekauft am 15.03.2026, 2 Jahre → bis einschließlich 15.03.2028. Der grüne Balken zeigt, wie viel der Garantiezeit vorbei ist.",
         "<b>Gewährleistung oder Garantie?</b> Die gesetzliche Gewährleistung (2 Jahre beim Kauf neuer Ware von einem Händler) gilt immer – gegenüber dem Händler. Eine Garantie gibt der Hersteller freiwillig dazu, oft länger und manchmal nur nach Registrierung. Die Art steht am Eintrag; im Zweifel die längere Frist eintragen und die Art dazuschreiben.",
         "<b>Vorschläge aus deinen Käufen:</b> Bestellungen aus peBs Bestellliste und Kassenzettel, die Claude im peBs Assistenten gelesen hat, kommen als „Garantie eintragen?“ in den Assistenten (Zu tun › Zu entscheiden): „Eintragen“ übernimmt sie mit der gesetzlichen Gewährleistung ab Kaufdatum, „Ändern“ lässt dich vorher Dauer, Art, Seriennummer usw. anpassen, „Keine Garantie“ blendet den Vorschlag aus. Welche Warengruppen und Kategorien zählen und ab welchem Preis, steht im Zahnrad.",
         "<b>Beleg ansehen:</b> Das Beleg-Symbol rechts in der Zeile zeigt den Kassenzettel bzw. die Rechnung gleich hier – Seiten mit Lupe +/− und „Öffnen“ für ein eigenes Fenster. Geladen wird über Home Assistant, also auch unterwegs ohne VPN. Mehrere Belege je Gerät gehen (z. B. Rechnung und Garantiekarte); der erste wird beim Antippen des Symbols gezeigt.",
         "<b>Beleg zuordnen:</b> Kommt ein Eintrag von einem Kassenzettel, ist der Kassenzettel schon dabei. Mit Bestellnummer sucht die Liste die Rechnung in Paperless von selbst (je Eintrag einmal die Woche, nur eindeutige Treffer) – eine Rechnung über mehrere Artikel kommt zu allen Einträgen derselben Bestellung. <b>Beleg suchen</b> zeigt passende Dokumente aus Paperless – Bestellnummer, Betrag, Händler und Datum zählen, „Zuordnen“ hängt den Treffer an; mit Suchtext findest du jedes Dokument. <b>Beleg hochladen</b> springt in den peBs Assistenten; sobald das neue Dokument in Paperless ist, kommt es von selbst zum Eintrag (sind es mehrere, fragt die Liste oben, welches). Für Amazon-Bestellungen steht dazu ein Link zur Bestellung, wo die Rechnung zum Herunterladen liegt.",
         `<b>Läuft bald ab:</b> ${esc(tage)} Tage vor dem Ende (Zahnrad) steht die Garantie in Orange oben in der Liste und im peBs Assistenten unter „Garantie läuft bald ab“: Jetzt ist die Zeit, das Gerät zu prüfen und Mängel zu melden. „Garantiefall“ dort (oder beim Bearbeiten) notiert, was gemeldet wurde – das steht dann blau am Eintrag.`,
-        "<b>Archiv:</b> „Ins Archiv“ für Geräte, die nicht mehr da sind (verkauft, verschenkt, entsorgt) – sie zählen nicht mehr mit, bleiben aber erhalten. „Löschen“ entfernt den Eintrag ganz; die Belege bleiben in Paperless.",
+        !this._d?.aus_geraeten && "<b>Archiv:</b> „Ins Archiv“ für Geräte, die nicht mehr da sind (verkauft, verschenkt, entsorgt) – sie zählen nicht mehr mit, bleiben aber erhalten. „Löschen“ entfernt den Eintrag ganz; die Belege bleiben in Paperless.",
         "<b>Weitergeben:</b> Unter jedem aufgeklappten Eintrag: Kopieren, Teilen, Als Aufgabe (mit dem Garantieende als Frist) und Claude fragen – etwa, wie man einen Garantiefall beim Hersteller meldet.",
         "<b>Ansicht bleibt stehen:</b> Was du antippst, bleibt an seiner Stelle auf dem Bildschirm – auch wenn die Karte neu zeichnet. Aufgeklapptes rollt nur so weit ins Bild, dass sein Anfang zu sehen ist. Sobald du selbst rollst, hält die Karte nichts mehr fest.",
       ]);
@@ -3632,7 +3633,20 @@
       this._darstellen();
     }
 
+    // Ab 2.0.0 steht alles am Gerät: „+“ und „Bearbeiten“ springen in die Geräteverwaltung (g1234abcd → v1234abcd)
+    async _zumGeraet(id) {
+      try {
+        const r = await this._hass.callWS({ type: "pebs_geraeteverwaltung/ort" });
+        if (!r?.pfad) throw new Error("Die Karte der Geräteverwaltung steht auf keinem Dashboard.");
+        history.pushState(null, "", `${r.pfad}?pebs_geraet=${id ? encodeURIComponent(id) : "neu"}${id ? "&pebs_geraet_form=1" : ""}`);
+        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+      } catch (e) {
+        this._meldung(String(e?.message || e), true);
+      }
+    }
+
     _a_neu() {
+      if (this._d.aus_geraeten) { this._zumGeraet(""); return; }
       if (this._form?.art === "neu") { this._form = null; this._darstellen(); return; }
       this._form = { art: "neu", id: "", werte: this._formWerte(null) };
       this._scrollZu = "form";
@@ -3643,6 +3657,7 @@
     _a_bearbeiten(id) {
       const x = this._eintrag(id);
       if (!x) return;
+      if (this._d.aus_geraeten) { this._zumGeraet(id); return; }
       this._offen.add(id);
       this._form = { art: "bearbeiten", id, werte: this._formWerte(x) };
       this._scrollZu = `e:${id}`;

@@ -25,6 +25,7 @@ from .const import (
     BESTELL_DOMAIN,
     EINKAUF_DOMAIN,
     EINKAUF_KATEGORIEN,
+    GERAETE_DOMAIN,
     MAX_DATEI,
     NAMEN_S,
     PAPERLESS_DOMAIN,
@@ -213,6 +214,20 @@ async def kassenzettel(hass: HomeAssistant) -> dict[str, Any]:
     if r is None:
         return {"da": False, "dokumente": []}
     return {"da": True, "dokumente": [d for d in r.get("dokumente") or [] if isinstance(d, dict)]}
+
+
+async def geraete(hass: HomeAssistant) -> dict[str, Any] | None:
+    """Einträge aus peBs Geräteverwaltung – {uebernommen, eintraege}; None, wenn es sie (ab 2.0.0) nicht gibt."""
+    r = await _dienst(hass, GERAETE_DOMAIN, "garantie_daten", {})
+    if r is not None and not r.get("ok"):
+        raise QuellenFehler(f"peBs Geräteverwaltung: {r.get('fehler') or 'keine Antwort'}")
+    return r
+
+
+async def geraete_speichern(hass: HomeAssistant, daten: dict[str, Any]) -> None:
+    r = await _dienst(hass, GERAETE_DOMAIN, "garantie_speichern", daten)
+    if not (r or {}).get("ok"):
+        raise QuellenFehler(f"peBs Geräteverwaltung: {(r or {}).get('fehler') or 'nicht gespeichert'}")
 
 
 async def kategorien(hass: HomeAssistant) -> dict[str, str]:

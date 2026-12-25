@@ -1,7 +1,7 @@
 {
   "domain": "pebs_garantieablaufliste",
   "name": "peBs Garantieablaufliste",
-  "after_dependencies": ["paperless_ngx", "pebs_assistent", "bestellliste", "pebs_einkaeufe", "lovelace", "person"],
+  "after_dependencies": ["paperless_ngx", "pebs_assistent", "bestellliste", "pebs_einkaeufe", "pebs_geraeteverwaltung", "lovelace", "person"],
   "codeowners": ["@bryce2071"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "websocket_api"],
@@ -11,5 +11,5 @@
   "issue_tracker": "https://github.com/bryce2071/peBs-ha-garantieablaufliste/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.2.1"
+  "version": "2.0.0"
 }

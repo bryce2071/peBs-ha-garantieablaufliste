@@ -341,7 +341,31 @@ def speicher_sauber(roh: Any) -> dict[str, Any]:
                            "kandidaten": [n for n in (ganz_sauber(x, 1, 10**12) for x in v.get("kandidaten") or [])
                                           if n][:10]}
     return {"version": SPEICHER_VERSION, "eintraege": eintraege, "verworfen": verworfen, "gesehen": gesehen,
-            "erwartet": erwartet, "einstellungen": einstellungen_sauber(r.get("einstellungen"))}
+            "erwartet": erwartet, "aus_geraeten": txt(r.get("aus_geraeten"), 40),
+            "einstellungen": einstellungen_sauber(r.get("einstellungen"))}
+
+
+# ---------------------------------------------------------------- Einträge aus peBs Geräteverwaltung (ab 2.0.0)
+
+def eintraege_uebernehmen(sp: dict[str, Any], liste: Any, zeit: str = "") -> None:
+    """Die Einträge sind nur noch ein Abbild der Geräte. Merker zu verschwundenen Einträgen fallen weg; der Kauf eines
+    gelöschten Geräts kommt nicht wieder als Vorschlag."""
+    neu = [e for e in (eintrag_sauber(x) for x in liste or []) if e]
+    da = {e["id"] for e in neu}
+    for eid, e in sp["eintraege"].items():
+        key = (e.get("quelle") or {}).get("key")
+        if eid not in da and key:
+            sp["verworfen"][key] = _verworfen_sauber({
+                "zeit": zeit, "titel": e["artikel"], "datum": e["kaufdatum"], "betrag": e["kaufpreis"],
+                "haendler": e["haendler"], "quelle": e["quelle"]["art"], "geloescht": True})
+    sp["eintraege"] = {e["id"]: e for e in neu}
+    for teil in ("gesehen", "erwartet"):
+        sp[teil] = {k: v for k, v in sp[teil].items() if k in sp["eintraege"]}
+
+
+def geaenderte(vorher: dict[str, Any], jetzt: dict[str, Any]) -> list[dict[str, Any]]:
+    """Einträge, die hier geändert oder angelegt wurden (Kauf übernommen, Beleg gefunden …) – gehen ans Gerät."""
+    return [copy.deepcopy(e) for k, e in jetzt.items() if vorher.get(k) != e]
 
 
 # ---------------------------------------------------------------- Einträge ändern

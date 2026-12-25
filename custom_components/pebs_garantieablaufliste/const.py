@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "pebs_garantieablaufliste"
 NAME = "peBs Garantieablaufliste"
-VERSION = "1.2.1"
+VERSION = "2.0.0"
 REPO = "https://github.com/bryce2071/peBs-ha-garantieablaufliste"
 
 SPEICHER_VERSION = 1
@@ -28,6 +28,9 @@ ASSISTENT_KASSENZETTEL = "einkauf_belege"  # Kassenzettel mit den Positionen, di
 BESTELL_DOMAIN = "bestellliste"  # peBs Bestellliste – Bestellungen aus dem Postfach
 BESTELL_DIENST = "bestellungen"
 BESTELL_SIGNAL = "bestellliste_aktualisiert"
+GERAETE_DOMAIN = "pebs_geraeteverwaltung"  # führend: dort stehen Kaufdaten und Garantie am Gerät (ab 2.0.0)
+GERAETE_SIGNAL = "pebs_geraeteverwaltung_neu"
+GERAETE_NACHLAUF_S = 2
 EINKAUF_DOMAIN = "pebs_einkaeufe"  # peBs Einkäufe – Namen der Kategorien der Kassenzettel
 EINKAUF_KATEGORIEN = "kategorien"
 ZEITLIMIT_S = 60

@@ -30,6 +30,8 @@ from .const import (
     BELEG_URL,
     BELEG_VON,
     ERWARTET_TAKT_MIN,
+    GERAETE_NACHLAUF_S,
+    GERAETE_SIGNAL,
     INTERVALL_MIN,
     KARTE_TYP,
     NACHLAUF_S,
@@ -90,6 +92,7 @@ class Kern:
         self._nachlauf: dict[str, Callable[[], None]] = {}
         self._sperre = asyncio.Lock()
         self._rechnung = 0
+        self._abbild: dict[str, Any] = {}  # Einträge, wie sie zuletzt aus der Geräteverwaltung kamen
         self._orte: dict[str, Any] = {}
         self._orte_zeit = 0.0
 
@@ -108,6 +111,10 @@ class Kern:
         # Der Assistent hat gespeichert (neuer Kassenzettel, neues Dokument): bald nachsehen
         self._abmelden.append(async_dispatcher_connect(
             self.hass, ASSISTENT_SIGNAL, callback(lambda *_a: self._anstossen("assistent"))))
+        # In der Geräteverwaltung hat sich etwas geändert: gleich nachziehen
+        self._abmelden.append(async_dispatcher_connect(
+            self.hass, GERAETE_SIGNAL, callback(lambda *_a: self._anstossen("geraete", GERAETE_NACHLAUF_S))))
+        self._anstossen("geraete", GERAETE_NACHLAUF_S)
 
     @callback
     def async_stop(self) -> None:
@@ -130,7 +137,8 @@ class Kern:
 
         async def los(_jetzt: Any = None) -> None:
             self._nachlauf.pop(teil, None)
-            teile = {"assistent": {"kassenzettel", "erwartet"}, "belege": {"belege"}}.get(
+            teile = {"assistent": {"kassenzettel", "erwartet"}, "belege": {"belege"},
+                     "geraete": {"geraete"}}.get(
                 teil, {"bestellliste", "kassenzettel", "erwartet", "belege"})
             await self.aktualisieren(f"neu:{teil}", teile)
 
@@ -142,6 +150,42 @@ class Kern:
     async def _erwartet_takt(self, *_: Any) -> None:
         if self.sp["erwartet"]:
             await self.aktualisieren("erwartet", {"erwartet"})
+
+    # ------------------------------------------------------------ Geräteverwaltung (führend, ab 2.0.0)
+
+    async def _geraete_holen(self) -> None:
+        """Einträge aus der Geräteverwaltung. Beim ersten Mal bekommt sie einmalig alle bisherigen Einträge."""
+        r = await quellen.geraete(self.hass)
+        if r is None:
+            if self.sp["aus_geraeten"]:
+                raise quellen.QuellenFehler("peBs Geräteverwaltung läuft nicht – die Liste zeigt den letzten Stand.")
+            return  # ohne Geräteverwaltung wie früher
+        if not r.get("uebernommen"):
+            if self.sp["aus_geraeten"]:
+                raise quellen.QuellenFehler("peBs Geräteverwaltung ist leer – die Liste zeigt den letzten Stand.")
+            await quellen.geraete_speichern(self.hass, {
+                "erstmals": True, "eintraege": list(copy.deepcopy(self.sp["eintraege"]).values()),
+                "nur_admins": self.sp["einstellungen"]["nur_admins"]})
+            r = await quellen.geraete(self.hass) or {}
+            if len(r.get("eintraege") or []) < len(self.sp["eintraege"]):
+                raise quellen.QuellenFehler("Übernahme in die Geräteverwaltung unvollständig – Liste unverändert.")
+        self.sp["aus_geraeten"] = self.sp["aus_geraeten"] or dt_util.now().isoformat(timespec="seconds")
+        logik.eintraege_uebernehmen(self.sp, r.get("eintraege"), dt_util.now().isoformat(timespec="seconds"))
+        self._abbild = copy.deepcopy(self.sp["eintraege"])
+
+    async def _geraete_melden(self) -> None:
+        """Was hier geändert wurde, ans Gerät schreiben. Klappt das nicht, gilt wieder der Stand der Geräte."""
+        if not self.sp["aus_geraeten"]:
+            return
+        neu = logik.geaenderte(self._abbild, self.sp["eintraege"])
+        if not neu:
+            return
+        try:
+            await quellen.geraete_speichern(self.hass, {"eintraege": neu})
+        except quellen.QuellenFehler:
+            self.sp["eintraege"] = copy.deepcopy(self._abbild)
+            raise
+        self._abbild = copy.deepcopy(self.sp["eintraege"])
 
     # ------------------------------------------------------------ Lesen und Rechnen
 
@@ -156,14 +200,25 @@ class Kern:
                 async_dispatcher_send(self.hass, SIGNAL_NEU)
             fehler: list[str] = []
             meldungen: list[str] = []
+            bereit = True
+            try:
+                await self._geraete_holen()
+            except quellen.QuellenFehler as err:
+                fehler.append(str(err))
+                bereit = False
             if "bestellliste" in teile:
                 await self._bestellliste_lesen(fehler)
             if "kassenzettel" in teile:
                 await self._kassenzettel_lesen(fehler)
-            if "erwartet" in teile and self.sp["erwartet"]:
+            if bereit and "erwartet" in teile and self.sp["erwartet"]:
                 meldungen += await self._erwartet_pruefen(fehler)
-            if "belege" in teile:
+            if bereit and "belege" in teile:
                 meldungen += await self._belege_automatisch(fehler)
+            try:
+                await self._geraete_melden()
+            except quellen.QuellenFehler as err:
+                fehler.append(str(err))
+                meldungen = []
             await self._rechnen()
             self.stand.update(zeit=dt_util.now().isoformat(timespec="seconds"), laeuft=False, fehler=fehler,
                               grund=grund, meldungen=meldungen[-10:])
@@ -275,7 +330,7 @@ class Kern:
             "paperless": {"da": self.paperless.zugang() is not None}, "beleg_url": BELEG_URL,
             "assistent": self.hass.services.has_service(ASSISTENT_DOMAIN, "offene_dokumente"),
             "personen": quellen.personen(self.hass), "admin": admin,
-            "verworfen": len(self.sp["verworfen"]),
+            "verworfen": len(self.sp["verworfen"]), "aus_geraeten": self.sp["aus_geraeten"],
         }
 
     def beleg_erlaubt(self, pid: int, admin: bool) -> bool:
@@ -288,6 +343,18 @@ class Kern:
     # ------------------------------------------------------------ Dienste
 
     async def async_dienst(self, name: str, d: dict[str, Any], admin: bool = True) -> dict[str, Any]:
+        if name in ("eintrag", "beleg", "vorschlag", "assistent_entscheiden"):
+            try:
+                await self._geraete_holen()
+                erg = await self._dienst(name, d, admin)
+                await self._geraete_melden()
+            except quellen.QuellenFehler as err:
+                await self._nach_aenderung()
+                return {"ok": False, "fehler": str(err)}
+            return erg
+        return await self._dienst(name, d, admin)
+
+    async def _dienst(self, name: str, d: dict[str, Any], admin: bool) -> dict[str, Any]:
         zeit = dt_util.now().isoformat(timespec="seconds")
         if name == "daten":
             return self.daten(admin)
@@ -299,6 +366,8 @@ class Kern:
                                                     VERBUND_KARTE)}
         if name == "eintrag":
             aktion = logik.txt(d.get("aktion"), 20) or "speichern"
+            if aktion == "loeschen" and self.sp["aus_geraeten"]:
+                return {"ok": False, "fehler": "Löschen geht in der Geräteverwaltung – die Garantieliste folgt ihr."}
             if aktion == "speichern":
                 erg = logik.eintrag_setzen(self.sp, d, zeit)
             else:

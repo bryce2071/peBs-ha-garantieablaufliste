@@ -1,7 +1,8 @@
 """peBs Garantieablaufliste – alles, was Garantie hat: Gerät, Kaufpreis, Kaufdatum, gekauft bei, Beginn, Ende und
 Dauer der Garantie, dazu der Kassenzettel bzw. die Rechnung aus Paperless zum Ansehen.
 
-Einträge entstehen von Hand in der Karte oder aus Vorschlägen: Bestellungen aus peBs Bestellliste und Kassenzettel, die
+Ab 2.0.0 entsteht die Liste aus peBs Geräteverwaltung: Kaufdaten und Garantie stehen dort am Gerät, hier wird nur
+gezeigt und erinnert. Vorschläge werden dort zu Geräten: Bestellungen aus peBs Bestellliste und Kassenzettel, die
 Claude im peBs Assistenten gelesen hat. Entschieden wird im Assistenten unter „Zu entscheiden“ (Garantie eintragen?,
 Garantie läuft bald ab). Belege kommen aus Paperless-ngx (Zugang der Paperless-ngx-Integration, nur lesend) – über die
 Bestellnummer von selbst, über die Suche in der Karte oder nach dem Hochladen im Assistenten. Angesehen werden sie über
