@@ -15,7 +15,7 @@
  */
 (() => {
   const TAG = "pebs-garantieablaufliste-karte";
-  const VERSION = "2.0.0";
+  const VERSION = "2.0.1";
   if (customElements.get(TAG)) return;
   const DOMAIN = "pebs_garantieablaufliste";
   const HERKUNFT = "peBs Garantieablaufliste";
@@ -1064,6 +1064,62 @@
     }
   `;
   // ------------------------------------------------------------------ Ende „Animierter Aktualisieren-Knopf“
+
+  // ------------------------------------------------------------------ Suchfeld bleibt beim Tippen stehen
+  // Mit innerHTML verlor ein Suchfeld nach jedem Buchstaben den Cursor (die Tastatur schloss sich). Deshalb:
+  // einsetzen() lässt das Suchfeld, in das gerade getippt wird, samt seinen Vorfahren stehen und ersetzt nur alles daneben
+  // (passt der Aufbau nicht, wie bisher alles). setzen() wählt ein neu gezeichnetes Feld wieder aus – notfalls einen
+  // Schritt später, denn die neue ha-card zeigt ihren Inhalt erst, wenn Lit gezeichnet hat; vorher wirkt focus() nicht.
+  class PebsFeld {
+    static einsetzen(w, html, sel) {
+      const feld = sel ? w.activeElement : null;
+      let vorlage = null;
+      let neu = null;
+      if (feld?.localName === "input" && feld.type === "search" && feld.matches(sel)) {
+        vorlage = document.createElement("template");
+        vorlage.innerHTML = html;
+        neu = vorlage.content.querySelector(sel);
+      }
+      const kette = (el, wurzel) => { const k = []; for (let n = el; n && n !== wurzel; n = n.parentNode) k.unshift(n); return k; };
+      const alt = neu ? kette(feld, w) : [];
+      const ziel = neu ? kette(neu, vorlage.content) : [];
+      if (!alt.length || alt.length !== ziel.length || alt.some((n, i) => n.localName !== ziel[i].localName)) {
+        w.innerHTML = html;
+        return;
+      }
+      let eltern = w;
+      let neueEltern = vorlage.content;
+      alt.forEach((bleibt, i) => {
+        const ersatz = ziel[i];
+        for (const n of [...eltern.childNodes]) if (n !== bleibt) n.remove();
+        const kinder = [...neueEltern.childNodes];
+        const stelle = kinder.indexOf(ersatz);
+        for (const n of kinder.slice(0, stelle)) eltern.insertBefore(n, bleibt);
+        for (const n of kinder.slice(stelle + 1)) eltern.appendChild(n);
+        // Merkmale übernehmen; das Feld selbst bleibt, wie es ist, und eigene Elemente wie ha-card behalten ihre
+        if (bleibt !== feld) {
+          if (!bleibt.localName.includes("-")) for (const a of [...bleibt.attributes]) if (!ersatz.hasAttribute(a.name)) bleibt.removeAttribute(a.name);
+          for (const a of [...ersatz.attributes]) if (bleibt.getAttribute(a.name) !== a.value) bleibt.setAttribute(a.name, a.value);
+        }
+        eltern = bleibt;
+        neueEltern = ersatz;
+      });
+    }
+
+    static setzen(w, el, a = null, b = a) {
+      if (!el || w.activeElement === el) return;
+      const versuch = () => {
+        el.focus({ preventScroll: true });
+        if (w.activeElement !== el) return false;
+        try { if (a !== null && a !== undefined) el.setSelectionRange(a, b); } catch (_e) { /* nicht jedes Feld */ }
+        return true;
+      };
+      if (versuch()) return;
+      Promise.resolve(w.querySelector("ha-card")?.updateComplete).then(() => {
+        if (el.isConnected && !w.activeElement) versuch();
+      });
+    }
+  }
 
   // ------------------------------------------------------------------ ✕ zum Leeren (gleich in allen peBs-Karten)
   // Jedes Eingabe- und Suchfeld (Text, Zahl, Suche, E-Mail, Telefon, Passwort, mehrzeilig) zeigt rechts ein ✕, sobald etwas
@@ -3001,7 +3057,7 @@
       const st = this._d.stand || {};
       const z = this._d.zaehler || {};
       const teile = [`${z.aktiv || 0} aktiv`, z.bald ? `${z.bald} ${z.bald === 1 ? "läuft" : "laufen"} bald ab` : "", st.zeit ? `Stand ${zeit(st.zeit)}` : "", st.laeuft ? "wird gelesen …" : ""].filter(Boolean);
-      root.innerHTML = `<style>${STIL}</style><ha-card>
+      PebsFeld.einsetzen(root, `<style>${STIL}</style><ha-card>
         <div class="kopf"><ha-icon icon="mdi:shield-check-outline"></ha-icon><div class="t">${esc(this._c.titel)}
           <div class="stand">${esc(teile.join(" · "))}</div></div>
           <button class="rund ${this._form?.art === "neu" ? "an" : ""}" data-aktion="neu" title="${this._d.aus_geraeten ? "Neues Gerät in der Geräteverwaltung" : "Neuer Eintrag"}" aria-label="Neuer Eintrag"><ha-icon icon="mdi:plus"></ha-icon></button>
@@ -3011,12 +3067,11 @@
         <div class="meldung" style="display:none"></div>
         <div class="inhalt">${inhalt}</div>
         <div class="tip"></div>
-      </ha-card>`;
+      </ha-card>`, fokus?.sel);
       if (fokus) {
         const el = root.querySelector(fokus.sel);
         if (el) {
-          el.focus({ preventScroll: true });
-          try { if (fokus.a !== null && fokus.a !== undefined) el.setSelectionRange(fokus.a, fokus.b); } catch (_e) { /* nicht jedes Feld */ }
+          PebsFeld.setzen(root, el, fokus.a, fokus.b);
         }
       }
       this._ansichtenEinsetzen();
