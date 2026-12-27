@@ -31,7 +31,8 @@
   - Stand: `berechnen` (beginn, ende, ende_von hand|dauer, status aktiv|bald|abgelaufen|offen|archiviert, rest, fortschritt,
     Links für Amazon), `auswerten` (sortierte Liste, Zähler, Vorschläge, Entscheidungen, Warengruppen, Kategorien).
   - Vorschläge: `vorschlaege_bilden` (Bestellliste-Zeile `b<i>`, Kassenzettel-Position `k<pid>:<nr>:<Cent>`;
-    `_schon_da` gegen vorhandene Einträge), `vorschlag_eintragen`, `vorschlag_verwerfen`.
+    `_schon_da` gegen vorhandene Einträge – ab 1.0.1 ist eine andere Zeile derselben Quelle ein eigener Kauf, nur eine
+    wörtlich gleiche Zeile gilt als derselbe), `vorschlag_eintragen`, `vorschlag_verwerfen`.
   - Assistent: `entscheidungen` (Gruppen `vorschlaege` und `bald`), `entscheiden` (eintragen, aendern, keine, wieder;
     ok, fall, archivieren, wieder) – ein Vorschlag, dessen Kennung schon ein Eintrag trägt, wird nicht zweimal eingetragen.
   - Belege: `betrag_schreibweisen`, `treffer_bewerten` (Punkte und „warum“; schon anders zugeordnete nach hinten),

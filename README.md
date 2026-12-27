@@ -48,7 +48,9 @@ der Hersteller freiwillig dazu.
 | **Kassenzettel** | Positionen, die Claude im peBs Assistenten gelesen hat (Dienst `pebs_assistent.einkauf_belege`, ab Assistent 1.51.0) | Vorschlag aus den gewählten Kategorien von peBs Einkäufe (Standard: Elektro & Technik, Haus, Garten & Werkzeug, Spiel, Sport & Hobby, Schreibwaren & Büro, Tierbedarf, Sonstiges); der Kassenzettel kommt gleich als Beleg mit |
 
 Vorgeschlagen wird nur, solange die gesetzliche Frist ab Kaufdatum noch läuft und der Kauf nicht schon in der Liste
-steht (gleicher Vorschlag, oder von Hand: Kaufdatum ± 5 Tage und ähnlicher Name bzw. gleicher Preis).
+steht (gleicher Vorschlag, oder von Hand: Kaufdatum ± 5 Tage und ähnlicher Name bzw. gleicher Preis). Ein zweiter
+Artikel derselben Bestellung bzw. desselben Kassenzettels ist ein eigener Kauf, auch bei gleichem Preis oder ähnlichem
+Namen; nur eine wörtlich gleiche Zeile (z. B. aus zwei Mails zur selben Bestellung) wird nicht doppelt vorgeschlagen.
 
 ## Im peBs Assistenten („Zu entscheiden“)
 
