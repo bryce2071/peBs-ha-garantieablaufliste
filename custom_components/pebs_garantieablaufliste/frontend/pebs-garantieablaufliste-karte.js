@@ -15,7 +15,7 @@
  */
 (() => {
   const TAG = "pebs-garantieablaufliste-karte";
-  const VERSION = "2.3.0";
+  const VERSION = "2.3.1";
   if (customElements.get(TAG)) return;
   const DOMAIN = "pebs_garantieablaufliste";
   const HERKUNFT = "peBs Garantieablaufliste";
@@ -3589,6 +3589,7 @@
     _hilfeAllgemein() {
       const tage = this._d?.einstellungen?.bald_tage ?? 60;
       return this._hilfe("allgemein", "Wichtig zu wissen", [
+        "<b>Nach einem Neustart (neu in 2.3.1):</b> Neu geholt wird erst, wenn Home Assistant fertig gestartet ist – ein paar Minuten danach ist alles aktuell. So hält das Einlesen den Start nicht auf.",
         "<b>Fragen an Claude als orange Zahl (neu in 2.3):</b> Hast du über „Claude fragen“ etwas gefragt, steht eine orange Zahl mit Sprechblase an der Garantie und an den Filtern, in denen sie steht – genauso links im Menü und oben am Tab. Sie zählt vom Absenden, bis du die Antwort gesehen hast (Eintrag aufklappen). Grau ist sie, wenn „Fragen an Claude“ im Balken über der Karte nicht mitzählt.",
         "<b>Zuletzt aktualisiert (neu in 2.1):</b> Beim ⟳ steht immer mit Datum und Uhrzeit, wann die Daten zuletzt geholt wurden. Drückst du darauf, dreht es sich, bis es fertig ist – danach steht dort die neue Zeit.",
         this._d?.aus_geraeten && "<b>Die Liste entsteht aus der Geräteverwaltung (neu in 2.0):</b> Kaufdatum, Preis, Händler, Garantiedauer, Garantieende und Garantiefall stehen am Gerät in peBs Geräteverwaltung. Diese Liste zeigt daraus alle Geräte mit Kaufdatum oder Garantieangabe und erinnert dich vor dem Ablauf. <b>+</b> und „Bearbeiten“ springen dorthin; ausmustern und löschen geht ebenfalls dort. Übernimmst du hier einen Kauf-Vorschlag oder ordnest einen Beleg zu, landet das gleich am Gerät.",

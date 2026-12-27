@@ -10,6 +10,9 @@ by peBs Assistent; decisions in peBs Assistent. German user interface.*
 
 > **Ab 2.0.0** entsteht die Liste aus peBs Geräteverwaltung: Kaufdaten und Garantie werden dort am Gerät gepflegt.
 
+> **Start von Home Assistant (ab 2.3.1):** Neu geholt wird erst, wenn Home Assistant fertig gestartet ist – so hält das
+> Einlesen den Start nicht auf. Ein paar Minuten danach ist alles aktuell.
+
 ## Was die Karte zeigt
 
 - **Je Gerät eine Zeile:** Gerät, gekauft bei, Kaufdatum, Preis, „Garantie bis …“ mit dem Rest („noch 1 Jahr 3 Monate“)
