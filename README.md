@@ -113,6 +113,7 @@ Optional: peBs Assistent (Hochladen, Entscheidungen, Kassenzettel), peBs Bestell
 | `pebs_garantieablaufliste.einstellungen` | `nur_admins`, `bald_tage`, `standard_monate`, `vorschlaege`, `erinnern`, `min_preis`, `gruppen_aus`, `kategorien` (nur Administratoren) |
 | `pebs_garantieablaufliste.diagnose` | nur Anzahlen (nur Antwort) |
 | `pebs_garantieablaufliste.assistent_offen`, `assistent_entscheiden` | „Zu entscheiden“ im peBs Assistenten |
+| `pebs_garantieablaufliste.eintrag_erledigt` | Ab 2.2.0, ruft der peBs Assistent auf: Claude markiert „Garantie läuft bald ab“ als „Alles in Ordnung“, wenn du in der Rückfrage sagst, dass das Gerät in Ordnung ist (`rueckgaengig`: wieder offen) |
 
 Beleg ansehen: `GET /api/pebs_garantieablaufliste/beleg/<Paperless-Kennung>` (angemeldet; `?art=original` Originaldatei,
 `?art=klein` Vorschaubild) – Administratoren jedes Dokument, andere Benutzer nur Belege der Liste.

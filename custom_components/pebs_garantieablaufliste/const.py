@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "pebs_garantieablaufliste"
 NAME = "peBs Garantieablaufliste"
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 REPO = "https://github.com/bryce2071/peBs-ha-garantieablaufliste"
 
 SPEICHER_VERSION = 1
@@ -105,6 +105,7 @@ DIENSTE = (
     "assistent_offen",
     "assistent_entscheiden",
     "verbund_suchen",
+    "eintrag_erledigt",  # ab 2.2.0: Claude hakt „Garantie läuft bald ab“ ab (ruft der peBs Assistent auf)
 )
 NUR_ANTWORT = ("daten", "belege_suchen", "diagnose", "assistent_offen", "verbund_suchen")
 # peBs-Verbund (ab 1.2.0): Zentrale im peBs Assistenten (docs/verbund.md dort) – Garantien zu Bezügen anderer

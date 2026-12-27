@@ -364,6 +364,14 @@ class Kern:
             return {"ok": True, "name": VERBUND_NAME, "karte": VERBUND_KARTE,
                     "treffer": logik.verbund_suchen((self.erg or {}).get("eintraege") or [], d.get("bezuege"),
                                                     VERBUND_KARTE)}
+        if name == "eintrag_erledigt":  # ab 2.2.0, ruft der peBs Assistent auf
+            ziele = d.get("ziele") if isinstance(d.get("ziele"), list) else []
+            erg = logik.claude_abhaken(self.sp, self.erg or {}, logik.txt(d.get("ziel"), 160),
+                                       logik.txt(d.get("auftrag"), 40), d.get("rueckgaengig") in (True, "true", 1),
+                                       [logik.txt(z, 160) for z in ziele[:20]], zeit)
+            if erg.pop("geaendert", False):
+                await self._nach_aenderung()
+            return erg
         if name == "eintrag":
             aktion = logik.txt(d.get("aktion"), 20) or "speichern"
             if aktion == "loeschen" and self.sp["aus_geraeten"]:

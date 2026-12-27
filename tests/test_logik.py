@@ -342,6 +342,33 @@ def test_assistent_bald_ok_fall_archivieren():
     assert logik.entscheiden(sp, erg, "bald", b["id"], "wieder", {}, ZEIT)["ok"]
 
 
+
+def test_claude_hakt_bald_ab():
+    """Ab 2.2.0: Dienst eintrag_erledigt – Claude markiert „Garantie läuft bald ab“ als „Alles in Ordnung“; andere
+    Einträge haben nichts abzuhaken; „Rückgängig“ nur, solange es so steht und für dieselbe Rückfrage."""
+    sp = _sp(bald_tage=60)
+    a = _neu(sp, artikel="Kühlschrank Muster KS", kaufdatum="2025-01-20", dauer_monate=24)
+    b = _neu(sp, artikel="Herd Muster H", kaufdatum="2026-06-01", dauer_monate=24)  # läuft noch lange
+    erg = logik.auswerten(sp, [], [], HEUTE)
+    r = logik.claude_abhaken(sp, erg, f"garantie:{a['id']}", "f1", False, [], ZEIT)
+    assert r["ok"] and r["ziele"] == [f"garantie:{a['id']}"] and r.pop("geaendert")
+    assert sp["gesehen"][a["id"]]["von"] == "claude" and sp["gesehen"][a["id"]]["auftrag"] == "f1"
+    erg = logik.auswerten(sp, [], [], HEUTE)
+    g = next(x for x in erg["entscheidungen"] if x["key"] == "bald")
+    assert g["eintraege"] == [] and g["verworfen"][0]["hinweis"].startswith("Von Claude als „Alles in Ordnung“")
+    assert logik.speicher_sauber(sp)["gesehen"][a["id"]]["von"] == "claude"  # bleibt beim Laden
+    assert logik.claude_abhaken(sp, erg, f"garantie:{a['id']}", "f2", False, [], ZEIT)["ziele"] == []  # schon so
+    assert not logik.claude_abhaken(sp, erg, f"garantie:{b['id']}", "f3", False, [], ZEIT)["ok"]  # nichts offen
+    assert not logik.claude_abhaken(sp, erg, "garantie:gnichts", "f3", False, [], ZEIT)["ok"]
+    assert not logik.claude_abhaken(sp, erg, "hinweis:1", "f3", False, [], ZEIT)["ok"]
+    assert not logik.claude_abhaken(sp, erg, f"garantie:{a['id']}", "anders", True, [], ZEIT)["ok"]
+    r = logik.claude_abhaken(sp, erg, f"garantie:{a['id']}", "f1", True, [f"garantie:{a['id']}"], ZEIT)
+    assert r["ok"] and a["id"] not in sp["gesehen"]
+    # von Hand „Alles in Ordnung“ → Claude nimmt nichts zurück
+    assert logik.entscheiden(sp, logik.auswerten(sp, [], [], HEUTE), "bald", a["id"], "ok", {}, ZEIT)["ok"]
+    assert not logik.claude_abhaken(sp, erg, f"garantie:{a['id']}", "f1", True, [], ZEIT)["ok"]
+    assert "von" not in sp["gesehen"][a["id"]]
+
 def test_unbekanntes_wird_abgelehnt():
     sp = _sp()
     erg = logik.auswerten(sp, [], [], HEUTE)

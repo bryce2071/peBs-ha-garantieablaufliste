@@ -269,6 +269,36 @@
           "description": "List like [\"bestellnr:302-0000000-0000000\"]."
         }
       }
+    },
+    "eintrag_erledigt": {
+      "name": "Tick off: warranty notice (for peBs Assistent)",
+      "description": "Called by peBs Assistent when Claude should tick off an entry (warranty notice) because you said in your question that it is done for you – with “rueckgaengig” open again.",
+      "fields": {
+        "ziel": {
+          "name": "Target",
+          "description": "Which entry: garantie: and the ID of the entry – only “warranty ends soon” is ticked off."
+        },
+        "auftrag": {
+          "name": "Request",
+          "description": "ID of the question in peBs Assistent."
+        },
+        "grund": {
+          "name": "Reason",
+          "description": "Your reply in the question – stored as a note on the entry."
+        },
+        "antwort": {
+          "name": "Answer",
+          "description": "Answer from Claude."
+        },
+        "rueckgaengig": {
+          "name": "Undo",
+          "description": "Open the entries ticked off back then – only while they are unchanged."
+        },
+        "ziele": {
+          "name": "Targets",
+          "description": "When undoing: the entries ticked off back then."
+        }
+      }
     }
   }
 }

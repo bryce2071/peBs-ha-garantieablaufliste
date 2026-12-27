@@ -332,7 +332,8 @@ def speicher_sauber(roh: Any) -> dict[str, Any]:
             verworfen[txt(k, 100)] = s
     if len(verworfen) > MAX_VERWORFEN:  # die ältesten fallen weg
         verworfen = dict(sorted(verworfen.items(), key=lambda kv: kv[1]["zeit"])[-MAX_VERWORFEN:])
-    gesehen = {k: {"ende": datum_sauber(v.get("ende")) or "", "zeit": txt(v.get("zeit"), 40)}
+    gesehen = {k: {"ende": datum_sauber(v.get("ende")) or "", "zeit": txt(v.get("zeit"), 40),
+                   **({"von": "claude", "auftrag": txt(v.get("auftrag"), 40)} if v.get("von") == "claude" else {})}
                for k, v in (r.get("gesehen") or {}).items() if k in eintraege and isinstance(v, dict)}
     erwartet = {}
     for k, v in (r.get("erwartet") or {}).items() if isinstance(r.get("erwartet"), dict) else []:
@@ -887,7 +888,8 @@ def _bald_eintrag(x: dict[str, Any], gesehen: bool = False) -> dict[str, Any]:
     if x["belege"]:
         eintrag["paperless_id"] = x["belege"][0]["paperless_id"]
     if gesehen:
-        eintrag["hinweis"] = f"Als „Alles in Ordnung“ markiert – Garantie bis {de_datum(x['ende'])}."
+        von = "Von Claude als" if x.get("gesehen_von") == "claude" else "Als"
+        eintrag["hinweis"] = f"{von} „Alles in Ordnung“ markiert – Garantie bis {de_datum(x['ende'])}."
         eintrag["aktionen"] = [{"key": "wieder", "name": "Wieder anzeigen", "icon": "mdi:restore"}]
         return eintrag
     eintrag["felder"] = [{"key": "notiz", "name": "Was ist kaputt bzw. was wurde gemeldet?", "typ": "text",
@@ -984,6 +986,42 @@ def entscheiden(sp: dict[str, Any], erg: dict[str, Any], gruppe: str, eid: str, 
     return {"ok": False, "fehler": f"Unbekannte Gruppe „{gruppe}“."}
 
 
+def claude_abhaken(sp: dict[str, Any], erg: dict[str, Any], ziel: str, auftrag: str, rueckgaengig: bool,
+                   ziele: list[str], zeit: str) -> dict[str, Any]:
+    """Dienst ``eintrag_erledigt`` (ab 2.2.0, ruft der peBs Assistent auf): Claude hakt den Hinweis „Garantie läuft bald
+    ab“ eines Eintrags ab („Alles in Ordnung“), weil du in der Rückfrage („Claude fragen“) gesagt hast, dass alles in
+    Ordnung ist. Andere Einträge haben nichts abzuhaken. rueckgaengig: die damals abgehakten (ziele) wieder zeigen –
+    nur, solange sie noch so stehen. {ok, text, ziele} – geaendert: True, wenn etwas geändert wurde."""
+    if not ziel.startswith("garantie:"):
+        return {"ok": False, "ziele": [], "text": "Diesen Eintrag gibt es in der Garantieablaufliste nicht zum Abhaken."}
+    eid = ziel.split(":", 1)[1]
+    e = sp["eintraege"].get(eid)
+    artikel = (e or {}).get("artikel") or "Garantie"
+    if rueckgaengig:
+        zurueck = []
+        for z in dict.fromkeys(ziele or [ziel]):
+            k = str(z).split(":", 1)[1] if str(z).startswith("garantie:") else ""
+            g = sp["gesehen"].get(k) or {}
+            if g.get("von") == "claude" and (not auftrag or g.get("auftrag") == auftrag):
+                sp["gesehen"].pop(k, None)
+                zurueck.append(z)
+        if not zurueck:
+            return {"ok": False, "ziele": [],
+                    "text": f"„{artikel}“ wurde inzwischen von Hand geändert – nichts zurückgenommen."}
+        return {"ok": True, "ziele": zurueck, "geaendert": True,
+                "text": f"Der Hinweis zu „{artikel}“ steht wieder unter „Zu entscheiden“."}
+    x = next((y for y in erg.get("eintraege") or [] if y["id"] == eid), None)
+    if x is None or e is None:
+        return {"ok": False, "ziele": [], "text": "Den Eintrag gibt es nicht mehr."}
+    if x["status"] != "bald":
+        return {"ok": False, "ziele": [], "text": f"Zu „{artikel}“ ist kein Hinweis offen – nichts abzuhaken."}
+    if x.get("gesehen"):
+        return {"ok": True, "ziele": [], "text": f"„{artikel}“ war schon als „Alles in Ordnung“ markiert."}
+    sp["gesehen"][eid] = {"ende": x["ende"] or "", "zeit": zeit, "von": "claude", "auftrag": auftrag[:40]}
+    return {"ok": True, "ziele": [ziel], "geaendert": True,
+            "text": f"Alles in Ordnung mit „{artikel}“ – Garantie bis {de_datum(x['ende'])}."}
+
+
 # ---------------------------------------------------------------- Auswerten
 
 def auswerten(sp: dict[str, Any], bestellungen: list[dict[str, Any]], kassenzettel: list[dict[str, Any]], heute: date,
@@ -993,6 +1031,7 @@ def auswerten(sp: dict[str, Any], bestellungen: list[dict[str, Any]], kassenzett
     for x in liste:
         g = sp["gesehen"].get(x["id"])
         x["gesehen"] = bool(g and g.get("ende") == x["ende"])
+        x["gesehen_von"] = g.get("von") or "" if x["gesehen"] else ""  # ab 2.2.0: „claude“ = von Claude abgehakt
         w = sp["erwartet"].get(x["id"])
         x["erwartet"] = {"seit": w["seit"], "kandidaten": w["kandidaten"]} if w else None
     zaehler = {k: 0 for k in ("aktiv", "bald", "abgelaufen", "offen", "archiviert", "ohne_beleg", "gesamt",

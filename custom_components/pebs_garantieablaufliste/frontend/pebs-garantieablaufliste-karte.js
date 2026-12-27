@@ -15,7 +15,7 @@
  */
 (() => {
   const TAG = "pebs-garantieablaufliste-karte";
-  const VERSION = "2.1.0";
+  const VERSION = "2.2.0";
   if (customElements.get(TAG)) return;
   const DOMAIN = "pebs_garantieablaufliste";
   const HERKUNFT = "peBs Garantieablaufliste";
@@ -3264,7 +3264,9 @@
         <div class="knoepfe">${knoepfe.join("")}</div>
         ${frage}
         ${PebsWeitergeben.knoepfe(this, { id: `garantie:${x.id}`, titel: `Garantie: ${x.artikel}`, text, quelle: HERKUNFT, tags: ["Garantie"],
-          aufgabe: x.ende ? `Garantie prüfen: ${x.artikel} (bis ${datum(x.ende)})` : `Garantie: ${x.artikel}`, frist: x.ende || "", fragen: true }, { kompakt: true })}
+          aufgabe: x.ende ? `Garantie prüfen: ${x.artikel} (bis ${datum(x.ende)})` : `Garantie: ${x.artikel}`, frist: x.ende || "", fragen: true,
+          // ab 2.2.0: „Garantie läuft bald ab“ darf Claude als „Alles in Ordnung“ abhaken (Dienst eintrag_erledigt)
+          erledigen: x.status === "bald" && !x.gesehen ? { domain: DOMAIN, ziel: `garantie:${x.id}`, was: `Hinweis „Garantie läuft bald ab“: ${x.artikel}` } : null }, { kompakt: true })}
         ${PebsVerbund.html(this, { herkunft: DOMAIN, id: x.id, schluessel: PebsWeitergeben.schluessel({ quelle: HERKUNFT, id: `garantie:${x.id}` }), bezuege: this._verbundBezuege(x) })}
       </div>`;
     }
@@ -3507,6 +3509,7 @@
         "<b>Zuletzt aktualisiert (neu in 2.1):</b> Beim ⟳ steht immer mit Datum und Uhrzeit, wann die Daten zuletzt geholt wurden. Drückst du darauf, dreht es sich, bis es fertig ist – danach steht dort die neue Zeit.",
         this._d?.aus_geraeten && "<b>Die Liste entsteht aus der Geräteverwaltung (neu in 2.0):</b> Kaufdatum, Preis, Händler, Garantiedauer, Garantieende und Garantiefall stehen am Gerät in peBs Geräteverwaltung. Diese Liste zeigt daraus alle Geräte mit Kaufdatum oder Garantieangabe und erinnert dich vor dem Ablauf. <b>+</b> und „Bearbeiten“ springen dorthin; ausmustern und löschen geht ebenfalls dort. Übernimmst du hier einen Kauf-Vorschlag oder ordnest einen Beleg zu, landet das gleich am Gerät.",
         "<b>Dazu in anderen Integrationen (neu in 1.2):</b> Aufgeklappt steht unter einem Gerät zugeklappt „Dazu in anderen Integrationen: …“, wenn die Zentrale im peBs Assistenten (ab 1.69) etwas dazu findet – über Bestellnummer, Belege und Kassenzettel: die Bestellung in peBs Bestellliste, die Zahlung in peBs Kontoauszüge, Dokumente, Claude-Fragen und Aufgaben. Antippen zeigt alles, „Öffnen“ springt hin. Umgekehrt zeigen Bestellungen, Buchungen und Dokumente dort die Garantie von hier.",
+        "<b>Claude hakt mit ab (neu in 2.2):</b> Läuft eine Garantie bald ab und du fragst Claude unter dem Eintrag, ob alles passt, und schreibst, dass das Gerät in Ordnung ist, markiert Claude den Hinweis selbst als „Alles in Ordnung“ – unter der Antwort steht das, mit „Rückgängig“; unter „Zu entscheiden“ steht dann „Von Claude als „Alles in Ordnung“ markiert“. Archivieren oder einen Garantiefall eintragen macht Claude nie.",
         "<b>Claude antworten (neu in 1.1):</b> Hast du Claude über „Claude fragen“ zu einem Eintrag gefragt, steht unter der letzten Antwort <b>Antworten</b>. Das Feld öffnet sich genau dort; deine Antwort geht als weitere Frage zum selben Eintrag, und Claude sieht dazu seine Antwort davor.",
         "<b>Was hier steht:</b> jedes Gerät bzw. jeder Artikel mit Garantie – Kaufpreis, Kaufdatum, gekauft bei, Garantiestart, Garantieende und Garantiedauer, dazu der Kassenzettel bzw. die Rechnung. Oben die Filter (Aktiv, Läuft bald ab, Abgelaufen, Ohne Beleg, Archiv, Alle), die Suche (Gerät, Händler, Seriennummer, Bestellnummer, Notiz) und die Sortierung.",
         !this._d?.aus_geraeten && "<b>Eintragen:</b> mit <b>+</b> oben. Pflicht ist nur das Gerät; für das Garantieende braucht es Kaufdatum (oder Garantiestart) und Dauer – oder du trägst das Ende direkt ein, wie es auf der Garantiekarte steht. Die Knöpfe „6 Monate … 5 Jahre“ setzen die Dauer. „Speichern & Beleg hochladen“ springt danach gleich in den peBs Assistenten.",

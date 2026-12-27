@@ -230,3 +230,27 @@ verbund_suchen:
       example: '["bestellnr:302-0000000-0000000"]'
       selector:
         object:
+
+eintrag_erledigt:
+  fields:
+    ziel:
+      required: true
+      selector:
+        text:
+    auftrag:
+      selector:
+        text:
+    grund:
+      selector:
+        text:
+          multiline: true
+    antwort:
+      selector:
+        text:
+          multiline: true
+    rueckgaengig:
+      selector:
+        boolean:
+    ziele:
+      selector:
+        object:

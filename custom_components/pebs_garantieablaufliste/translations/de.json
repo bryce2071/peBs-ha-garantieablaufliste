@@ -269,6 +269,36 @@
           "description": "Liste wie [\"bestellnr:302-0000000-0000000\"]."
         }
       }
+    },
+    "eintrag_erledigt": {
+      "name": "Garantie-Hinweis abhaken (für den peBs Assistenten)",
+      "description": "Ruft der peBs Assistent auf, wenn Claude einen Eintrag (Garantie-Hinweis) abhaken soll, weil du in der Rückfrage gesagt hast, dass er für dich erledigt ist – mit „rueckgaengig“ wieder offen.",
+      "fields": {
+        "ziel": {
+          "name": "Ziel",
+          "description": "Welcher Eintrag: garantie: und die Kennung des Eintrags – abgehakt wird nur „Garantie läuft bald ab“."
+        },
+        "auftrag": {
+          "name": "Auftrag",
+          "description": "Kennung der Rückfrage im peBs Assistenten."
+        },
+        "grund": {
+          "name": "Grund",
+          "description": "Deine Antwort in der Rückfrage – steht als Notiz am Eintrag."
+        },
+        "antwort": {
+          "name": "Antwort",
+          "description": "Antwort von Claude."
+        },
+        "rueckgaengig": {
+          "name": "Rückgängig",
+          "description": "Die damals abgehakten Einträge wieder öffnen – nur, solange sie noch so stehen."
+        },
+        "ziele": {
+          "name": "Ziele",
+          "description": "Beim Zurücknehmen: die damals abgehakten Einträge."
+        }
+      }
     }
   }
 }

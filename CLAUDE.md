@@ -129,5 +129,19 @@
 - Unter der letzten beantworteten Rückfrage aus „Claude fragen“ steht „Antworten“ – das Feld öffnet sich genau dort
   (`fragenFormular(karte, k, auf)`), gesendet über `pebs_assistent.frage` mit `antwort_auf`; Claude sieht dabei Frage
   und Antwort davor. Erklärung zugeklappt in der Hilfe („Claude antworten (neu in 1.1)“). Abhaken durch Claude
-  (`erledigen` → `<domain>.eintrag_erledigt`, peBs Assistent ab 1.68.0) gibt diese Karte nicht mit – ohne ändert sich
-  nichts. Den Baustein in allen peBs-Karten gleich halten (Vorlage: eine aktuelle Karte, z. B. peBs Kontoauszüge).
+  (`erledigen` → `<domain>.eintrag_erledigt`, peBs Assistent ab 1.68.0) gibt diese Karte ab 2.2.0 bei „Garantie läuft
+  bald ab“ mit (siehe „Claude hakt „Garantie läuft bald ab“ ab“). Den Baustein in allen peBs-Karten gleich halten
+  (Vorlage: eine aktuelle Karte, z. B. peBs Kontoauszüge).
+
+## Claude hakt „Garantie läuft bald ab“ ab (ab 2.2.0)
+
+- Wunsch des Nutzers (20./27.12.2026): Rückfragen und Einträge in anderen Bereichen soll Claude selbst als erledigt
+  markieren, nicht er. Dienst `eintrag_erledigt` (`logik.claude_abhaken`, im Kern über `_dienst`; ziel
+  `garantie:<id>`, auftrag, grund, antwort, rueckgaengig, ziele → ok, text, ziele), aufgerufen nur vom peBs Assistenten
+  (`kern._eintrag_erledigen`, ab 1.68.0), wenn Claude eine Rückfrage aus „Claude fragen“ mit `erledigt: true` speichert.
+- Abhaken heißt nur „Alles in Ordnung“ für einen Eintrag im Stand „bald“, der noch nicht gesehen ist:
+  `sp["gesehen"][id]` mit `von: "claude"` und `auftrag` (bleibt beim Laden in `speicher_sauber`). Archivieren oder
+  „Garantiefall“ nie. Zurück nur, solange `von`/`auftrag` passen; „Alles in Ordnung“ von Hand schreibt den Eintrag ohne
+  `von` neu. `auswerten` setzt `gesehen_von`, `_bald_eintrag` zeigt „Von Claude als „Alles in Ordnung“ markiert“.
+- Karte: der Eintrag (`garantie:<id>`) gibt `erledigen` nur bei `status === "bald" && !gesehen` mit; Hilfe „Claude hakt
+  mit ab (neu in 2.2)“. Test: `test_claude_hakt_bald_ab`.
