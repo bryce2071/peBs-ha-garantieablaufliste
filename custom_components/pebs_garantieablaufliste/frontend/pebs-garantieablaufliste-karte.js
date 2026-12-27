@@ -15,7 +15,7 @@
  */
 (() => {
   const TAG = "pebs-garantieablaufliste-karte";
-  const VERSION = "2.2.0";
+  const VERSION = "2.3.0";
   if (customElements.get(TAG)) return;
   const DOMAIN = "pebs_garantieablaufliste";
   const HERKUNFT = "peBs Garantieablaufliste";
@@ -2361,6 +2361,7 @@
             kontext: PebsWeitergeben.kuerzen([e.titel, e.text].filter(Boolean).join("\n\n"), 4000), text, wann,
             ...(stunden ? { stunden: Number(stunden) } : {}), pfad: `${window.location.pathname}${window.location.search}`.slice(0, 300),
             ...(f.auf ? { antwort_auf: f.auf } : {}), ...(e.erledigen ? { erledigen: e.erledigen } : {}),
+            ...(PebsWeitergeben.reiterVon(karte) ? { reiter: PebsWeitergeben.reiterVon(karte) } : {}),
           },
         });
         const a = (r && r.response) || {};
@@ -2374,6 +2375,77 @@
       } finally {
         el.disabled = false;
       }
+    }
+
+    // ---- Fragen an Claude zählen (orange Zahl am Eintrag, am Bereich und am Reiter)
+
+    static reiterVon(karte) {
+      try {
+        const r = karte && typeof karte.pebsReiter === "function" ? karte.pebsReiter() : "";
+        const t = String(r || "").trim();
+        return /^[^\s<>"'`\\/?#&]{1,40}$/.test(t) ? t : "";
+      } catch (x) {
+        return "";
+      }
+    }
+
+    static claudeWerte(karte) {
+      const h = karte && karte._hass;
+      const st = h && h.states && h.states[PebsWeitergeben.CLAUDE_SENSOR];
+      return (st && st.attributes) || {};
+    }
+
+    static claudeOffen(karte, ...eintraege) {
+      const s = PebsWeitergeben.claudeWerte(karte).claude_schluessel;
+      if (!s || typeof s !== "object") return 0;
+      return eintraege.flat(4).filter(Boolean).reduce((n, e) => {
+        const k = typeof e === "string" ? e : PebsWeitergeben.schluessel(e);
+        return n + (Number(s[k]) || 0);
+      }, 0);
+    }
+
+    static claudeAnzahl(karte, quelle, ...ids) {
+      return PebsWeitergeben.claudeOffen(karte, ids.flat(4).filter((id) => id !== undefined && id !== null && id !== "").map((id) => ({ id: String(id), quelle })));
+    }
+
+    static claudeJeReiter(karte, quelle, reiter = [], rest = reiter[0]) {
+      const r = PebsWeitergeben.claudeWerte(karte).claude_reiter;
+      const q = r && typeof r === "object" && r[quelle] && typeof r[quelle] === "object" ? r[quelle] : {};
+      const aus = {};
+      reiter.forEach((x) => { aus[x] = 0; });
+      Object.entries(q).forEach(([x, n]) => {
+        const ziel = Object.prototype.hasOwnProperty.call(aus, x) ? x : rest;
+        if (ziel !== undefined) aus[ziel] = (aus[ziel] || 0) + (Number(n) || 0);
+      });
+      return aus;
+    }
+
+    static claudeReiter(karte, quelle, reiter) {
+      const r = PebsWeitergeben.claudeWerte(karte).claude_reiter;
+      const q = r && typeof r === "object" ? r[quelle] : null;
+      if (!q || typeof q !== "object") return 0;
+      if (reiter === undefined || reiter === null) return Object.values(q).reduce((n, x) => n + (Number(x) || 0), 0);
+      return Number(q[String(reiter)]) || 0;
+    }
+
+    static claudeZahl(karte, n, opt = {}) {
+      const z = Number(n) || 0;
+      if (z <= 0) return "";
+      if (karte) PebsWeitergeben.binden(karte);
+      const titel = opt.titel || `${z === 1 ? "1 Frage" : `${z} Fragen`} an Claude – offen oder die Antwort noch nicht gesehen`;
+      return `<span class="pebs-claude-zahl" title="${PebsWeitergeben.esc(titel)}"><ha-icon icon="mdi:chat-question-outline"></ha-icon>${z > 99 ? "99+" : z}</span>`;
+    }
+
+    static claudeNeu(karte, hass) {
+      const st = hass && hass.states && hass.states[PebsWeitergeben.CLAUDE_SENSOR];
+      if (!karte || karte.__pebsClaudeObj === st) return false;
+      karte.__pebsClaudeObj = st;
+      const a = (st && st.attributes) || {};
+      const stand = JSON.stringify([a.claude_schluessel || null, a.claude_reiter || null]);
+      const erst = karte.__pebsClaudeStand === undefined;
+      if (karte.__pebsClaudeStand === stand) return false;
+      karte.__pebsClaudeStand = stand;
+      return !erst;
     }
 
     static zeitText(iso) {
@@ -2511,7 +2583,12 @@
   PebsWeitergeben.fragenCache = new Map(); // Herkunft → { zeit, liste, darf, sofort, naechster, laedt, karten, uhr }
   PebsWeitergeben.hinweise = new Map(); // Schlüssel → Hinweis nach dem Senden
   PebsWeitergeben.neuGezeigt = new Set(); // Antworten, die beim Zeigen neu waren (bleiben bis zum Neuladen markiert)
-  PebsWeitergeben.STIL = `.pebs-wg { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 2px; }
+  PebsWeitergeben.CLAUDE_SENSOR = "sensor.pebs_assistent_in_arbeit"; // Zahlen der Fragen an Claude (Assistent ab 1.97.0)
+  PebsWeitergeben.STIL = `.pebs-claude-zahl { display:inline-flex; align-items:center; justify-content:center; gap:2px; box-sizing:border-box;
+      min-width:20px; height:20px; padding:0 6px 0 4px; margin-inline-start:6px; border-radius:10px; font-size:12px; font-weight:600; line-height:1;
+      letter-spacing:0; vertical-align:middle; flex:none; white-space:nowrap; background:var(--accent-color, #ff9800); color:var(--text-accent-color, #fff); }
+    .pebs-claude-zahl ha-icon { --mdc-icon-size:13px; width:13px; height:13px; display:inline-flex; flex:none; margin:0; color:inherit; }
+    .pebs-wg { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 2px; }
     .pebs-wg .pebs-wg-knopf.pebs-wg-knopf { all:unset; box-sizing:border-box; display:inline-flex; align-items:center; gap:5px; min-height:30px;
       padding:4px 12px; margin:0; border-radius:16px; border:1px solid var(--divider-color, #ddd); font:inherit; font-size:.85rem; line-height:1.2;
       white-space:nowrap; color:var(--primary-color, #03a9f4); background:transparent; cursor:pointer; -webkit-user-select:none; user-select:none; }
@@ -2831,9 +2908,15 @@
       return { columns: "full", rows: "auto", min_columns: 6 };
     }
 
+    // ab 2.3.0: orange Zahl der Fragen an Claude je Garantie bzw. Filter – Schlüssel wie bei PebsWeitergeben.knoepfe
+    _cz(...ids) {
+      return PebsWeitergeben.claudeZahl(this, PebsWeitergeben.claudeAnzahl(this, HERKUNFT, ...ids));
+    }
+
     set hass(h) {
       const erst = !this._hass;
       this._hass = h;
+      if (PebsWeitergeben.claudeNeu(this, h) && !erst && this._d) this._darstellen();
       if (erst) {
         this._laden();
         this._abonnieren();
@@ -3124,7 +3207,7 @@
         <div class="kpi"><div class="l">Abgelaufen</div><div class="w">${z.abgelaufen || 0}</div></div>
       </div>`);
       const zahlen = Object.fromEntries(FILTER.map((f) => [f[0], this._liste().filter((x) => f[2](x)).length]));
-      teile.push(`<div class="leiste"><div class="chips">${FILTER.map((f) => `<button class="${this._filter === f[0] && !this._suche ? "an" : ""} ${["bald", "ohne_beleg"].includes(f[0]) && zahlen[f[0]] ? "warn" : ""}" data-aktion="filter|${f[0]}">${esc(f[1])} <span class="zahl">${zahlen[f[0]]}</span></button>`).join("")}</div>
+      teile.push(`<div class="leiste"><div class="chips">${FILTER.map((f) => `<button class="${this._filter === f[0] && !this._suche ? "an" : ""} ${["bald", "ohne_beleg"].includes(f[0]) && zahlen[f[0]] ? "warn" : ""}" data-aktion="filter|${f[0]}">${esc(f[1])} <span class="zahl">${zahlen[f[0]]}</span>${this._cz(this._liste().filter((x) => f[2](x)).map((x) => `garantie:${x.id}`))}</button>`).join("")}</div>
         <div class="such"><input type="search" data-suche data-fokus="suche" value="${esc(this._suche)}" placeholder="Suchen: Gerät, Händler, Seriennummer …" aria-label="Suchen">
           <select data-sort aria-label="Sortieren">${SORT.map((s) => `<option value="${s[0]}"${this._sort === s[0] ? " selected" : ""}>${esc(s[1])}</option>`).join("")}</select></div></div>`);
       const liste = this._gefiltert();
@@ -3208,7 +3291,7 @@
         <div class="zeile" data-aktion="auf|${esc(x.id)}">
           <ha-icon class="st" icon="${st.icon}" style="color:${st.farbe}" title="${esc(st.text)}"></ha-icon>
           <div class="mitte">
-            <div class="titel">${esc(x.artikel)}${x.menge > 1 ? ` <span class="klein">(${x.menge}×)</span>` : ""} ${marken}</div>
+            <div class="titel">${esc(x.artikel)}${this._cz(`garantie:${x.id}`)}${x.menge > 1 ? ` <span class="klein">(${x.menge}×)</span>` : ""} ${marken}</div>
             ${unter ? `<div class="unter">${esc(unter)}</div>` : ""}
             ${ok(x.fortschritt) ? `<div class="balken" title="${Math.round(x.fortschritt * 100)} % der Garantiezeit vorbei"><div style="width:${Math.round(x.fortschritt * 1000) / 10}%"></div></div>` : ""}
             <div class="bis">${bis}</div>
@@ -3506,6 +3589,7 @@
     _hilfeAllgemein() {
       const tage = this._d?.einstellungen?.bald_tage ?? 60;
       return this._hilfe("allgemein", "Wichtig zu wissen", [
+        "<b>Fragen an Claude als orange Zahl (neu in 2.3):</b> Hast du über „Claude fragen“ etwas gefragt, steht eine orange Zahl mit Sprechblase an der Garantie und an den Filtern, in denen sie steht – genauso links im Menü und oben am Tab. Sie zählt vom Absenden, bis du die Antwort gesehen hast (Eintrag aufklappen). Grau ist sie, wenn „Fragen an Claude“ im Balken über der Karte nicht mitzählt.",
         "<b>Zuletzt aktualisiert (neu in 2.1):</b> Beim ⟳ steht immer mit Datum und Uhrzeit, wann die Daten zuletzt geholt wurden. Drückst du darauf, dreht es sich, bis es fertig ist – danach steht dort die neue Zeit.",
         this._d?.aus_geraeten && "<b>Die Liste entsteht aus der Geräteverwaltung (neu in 2.0):</b> Kaufdatum, Preis, Händler, Garantiedauer, Garantieende und Garantiefall stehen am Gerät in peBs Geräteverwaltung. Diese Liste zeigt daraus alle Geräte mit Kaufdatum oder Garantieangabe und erinnert dich vor dem Ablauf. <b>+</b> und „Bearbeiten“ springen dorthin; ausmustern und löschen geht ebenfalls dort. Übernimmst du hier einen Kauf-Vorschlag oder ordnest einen Beleg zu, landet das gleich am Gerät.",
         "<b>Dazu in anderen Integrationen (neu in 1.2):</b> Aufgeklappt steht unter einem Gerät zugeklappt „Dazu in anderen Integrationen: …“, wenn die Zentrale im peBs Assistenten (ab 1.69) etwas dazu findet – über Bestellnummer, Belege und Kassenzettel: die Bestellung in peBs Bestellliste, die Zahlung in peBs Kontoauszüge, Dokumente, Claude-Fragen und Aufgaben. Antippen zeigt alles, „Öffnen“ springt hin. Umgekehrt zeigen Bestellungen, Buchungen und Dokumente dort die Garantie von hier.",

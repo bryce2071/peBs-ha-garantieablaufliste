@@ -145,3 +145,17 @@
   `von` neu. `auswerten` setzt `gesehen_von`, `_bald_eintrag` zeigt „Von Claude als „Alles in Ordnung“ markiert“.
 - Karte: der Eintrag (`garantie:<id>`) gibt `erledigen` nur bei `status === "bald" && !gesehen` mit; Hilfe „Claude hakt
   mit ab (neu in 2.2)“. Test: `test_claude_hakt_bald_ab`.
+
+## Fragen an Claude als orange Zahl (ab 2.3.0, Regel für alle peBs-Karten mit „Claude fragen“)
+
+- Wunsch des Nutzers (27.12.2026): Alles, was er in Home Assistant in ein Claude-Feld eingibt, bekommt eine orange Zahl
+  und zählt in jedem Bereich mit, wo das geht – vom Absenden, bis die Antwort gesehen ist.
+- Der Baustein „Weitergeben“ (gleich in allen peBs-Karten, Stand peBs Assistent 1.97.0) schickt beim Fragen den Reiter
+  mit (`pebsReiter()` der Karte) und hat die Helfer `claudeAnzahl` (je Eintrag, Schlüssel wie bei
+  `PebsWeitergeben.knoepfe`), `claudeJeReiter` (Fragen ohne oder mit unbekanntem Reiter zählen beim angegebenen Reiter,
+  so ergeben die Reiter zusammen alle Fragen der Karte), `claudeZahl` (orange mit Sprechblase, `.pebs-claude-zahl`) und
+  `claudeNeu` (in `set hass`: neu zeichnen, wenn sich die Zahlen ändern). Daten: `sensor.pebs_assistent_in_arbeit`,
+  Attribute `claude_schluessel` und `claude_reiter`. peBs Menü-Zahlen färbt die Zahl grau, wenn „Fragen an Claude“ der
+  Karte nicht mitzählt.
+- Hier: keine Reiter (nur Filter) – `_cz(...ids)` je Garantie (`garantie:<id>`) und an jedem Filter (Summe der Garantien darin). Hilfe: Punkt in „Wichtig zu wissen“.
+- Neue Einträge mit „Claude fragen“ bekommen die Zahl ebenso, neue Bereiche die Summe ihrer Einträge.
