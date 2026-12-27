@@ -92,3 +92,8 @@
   einmalig alle Einträge hinüber (`erstmals`), Merker `sp["aus_geraeten"]`. Kennungen: g1234abcd ↔ v1234abcd.
 - Läuft die Geräteverwaltung nicht, zeigt die Liste den letzten Stand und nimmt keine Änderungen an. Neue Felder: dort in
   `logik._ZU_GERAET` und hier in `eintrag_sauber` ergänzen. In der Karte kein Formular mehr (`_zumGeraet`).
+
+## Weitere zeigen: Ansicht bleibt stehen (ab 2.0.2)
+
+- Jeder Knopf, der Zeilen nachlädt („Weitere zeigen“, „Alle … zeigen“), bekommt das Attribut `data-pebs-weiter` (bei
+  Umschaltern nur zugeklappt). `PebsPosition` hält dann fest, was über dem Knopf steht; die neuen Zeilen wachsen nach unten.
