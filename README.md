@@ -138,3 +138,10 @@ Ende; nicht im Verlauf).
 ## Lizenz
 
 MIT – pdf.js (Apache-2.0) siehe `custom_components/pebs_garantieablaufliste/frontend/pdfjs/`.
+
+## Haftungsausschluss
+
+Privates Hobbyprojekt – kostenlos und ohne Gewähr. Die Nutzung erfolgt auf eigene Gefahr; prüfe Ergebnisse und
+Einstellungen selbst, bevor du dich darauf verlässt.
+
+*Private hobby project, provided free of charge and without any warranty – use at your own risk.*

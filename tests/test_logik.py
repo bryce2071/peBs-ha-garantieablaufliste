@@ -237,12 +237,12 @@ def test_vorschlaege_aus_kassenzetteln():
         position("Blumenerde 40 l", 7.99, "haus_garten"),
         position("Wein", 35.0, "alkohol"),
         position("Pfand", 0.25, "pfand", typ="pfand"),
-    ], person="Peter")]
+    ], person="Pia")]
     v = logik.vorschlaege_bilden(sp, [], belege, HEUTE, {"haus_garten": "Haus, Garten & Werkzeug"})
     assert len(v) == 1
     x = v[0]
     assert x["key"] == "k301:0:24900" and x["paperless_id"] == 301 and x["haendler"] == "Musterbaumarkt Musterstadt"
-    assert x["gruppe"] == "Haus, Garten & Werkzeug" and x["person"] == "Peter"
+    assert x["gruppe"] == "Haus, Garten & Werkzeug" and x["person"] == "Pia"
     erg = logik.auswerten(sp, [], belege, HEUTE)
     r = logik.entscheiden(sp, erg, "vorschlaege", x["key"], "eintragen", {}, ZEIT)
     e = sp["eintraege"][r["id"]]
