@@ -15,7 +15,7 @@
  */
 (() => {
   const TAG = "pebs-garantieablaufliste-karte";
-  const VERSION = "2.0.2";
+  const VERSION = "2.1.0";
   if (customElements.get(TAG)) return;
   const DOMAIN = "pebs_garantieablaufliste";
   const HERKUNFT = "peBs Garantieablaufliste";
@@ -1080,6 +1080,16 @@
       .pebs-ak-laeuft::after, .pebs-ak-laeuft.pebs-ak-rund, .pebs-ak-ok .pebs-ak-ikon, .pebs-ak-fehler { animation:none; }
     }
   `;
+
+  // ------------------------------------------------------------------ Zeile „Zuletzt aktualisiert“ (gleich in allen peBs-Karten)
+  // Steht neben jedem Aktualisieren-Knopf: immer mit Datum und Uhrzeit, z. B. „Zuletzt aktualisiert: 27.12.2026, 17:13 Uhr“.
+  // zeit: ISO-Text, Millisekunden oder leer (dann „noch nie“). Reiner Text ohne HTML.
+  const pebsStand = (zeit) => {
+    const d = new Date(typeof zeit === "string" ? zeit.trim().replace(/^(\d{4}-\d{2}-\d{2}) (?=\d)/, "$1T") : zeit || NaN);
+    if (Number.isNaN(d.getTime())) return "Zuletzt aktualisiert: noch nie";
+    const z = (n) => String(n).padStart(2, "0");
+    return `Zuletzt aktualisiert: ${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}, ${z(d.getHours())}:${z(d.getMinutes())} Uhr`;
+  };
   // ------------------------------------------------------------------ Ende „Animierter Aktualisieren-Knopf“
 
   // ------------------------------------------------------------------ Suchfeld bleibt beim Tippen stehen
@@ -3073,7 +3083,7 @@
       }
       const st = this._d.stand || {};
       const z = this._d.zaehler || {};
-      const teile = [`${z.aktiv || 0} aktiv`, z.bald ? `${z.bald} ${z.bald === 1 ? "läuft" : "laufen"} bald ab` : "", st.zeit ? `Stand ${zeit(st.zeit)}` : "", st.laeuft ? "wird gelesen …" : ""].filter(Boolean);
+      const teile = [`${z.aktiv || 0} aktiv`, z.bald ? `${z.bald} ${z.bald === 1 ? "läuft" : "laufen"} bald ab` : "", st.zeit ? pebsStand(st.zeit) : "", st.laeuft ? "wird gelesen …" : ""].filter(Boolean);
       PebsFeld.einsetzen(root, `<style>${STIL}</style><ha-card>
         <div class="kopf"><ha-icon icon="mdi:shield-check-outline"></ha-icon><div class="t">${esc(this._c.titel)}
           <div class="stand">${esc(teile.join(" · "))}</div></div>
@@ -3494,6 +3504,7 @@
     _hilfeAllgemein() {
       const tage = this._d?.einstellungen?.bald_tage ?? 60;
       return this._hilfe("allgemein", "Wichtig zu wissen", [
+        "<b>Zuletzt aktualisiert (neu in 2.1):</b> Beim ⟳ steht immer mit Datum und Uhrzeit, wann die Daten zuletzt geholt wurden. Drückst du darauf, dreht es sich, bis es fertig ist – danach steht dort die neue Zeit.",
         this._d?.aus_geraeten && "<b>Die Liste entsteht aus der Geräteverwaltung (neu in 2.0):</b> Kaufdatum, Preis, Händler, Garantiedauer, Garantieende und Garantiefall stehen am Gerät in peBs Geräteverwaltung. Diese Liste zeigt daraus alle Geräte mit Kaufdatum oder Garantieangabe und erinnert dich vor dem Ablauf. <b>+</b> und „Bearbeiten“ springen dorthin; ausmustern und löschen geht ebenfalls dort. Übernimmst du hier einen Kauf-Vorschlag oder ordnest einen Beleg zu, landet das gleich am Gerät.",
         "<b>Dazu in anderen Integrationen (neu in 1.2):</b> Aufgeklappt steht unter einem Gerät zugeklappt „Dazu in anderen Integrationen: …“, wenn die Zentrale im peBs Assistenten (ab 1.69) etwas dazu findet – über Bestellnummer, Belege und Kassenzettel: die Bestellung in peBs Bestellliste, die Zahlung in peBs Kontoauszüge, Dokumente, Claude-Fragen und Aufgaben. Antippen zeigt alles, „Öffnen“ springt hin. Umgekehrt zeigen Bestellungen, Buchungen und Dokumente dort die Garantie von hier.",
         "<b>Claude antworten (neu in 1.1):</b> Hast du Claude über „Claude fragen“ zu einem Eintrag gefragt, steht unter der letzten Antwort <b>Antworten</b>. Das Feld öffnet sich genau dort; deine Antwort geht als weitere Frage zum selben Eintrag, und Claude sieht dazu seine Antwort davor.",
