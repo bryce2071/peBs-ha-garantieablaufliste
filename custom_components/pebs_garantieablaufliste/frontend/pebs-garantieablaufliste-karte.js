@@ -15,7 +15,7 @@
  */
 (() => {
   const TAG = "pebs-garantieablaufliste-karte";
-  const VERSION = "2.3.2";
+  const VERSION = "2.3.3";
   if (customElements.get(TAG)) return;
   const DOMAIN = "pebs_garantieablaufliste";
   const HERKUNFT = "peBs Garantieablaufliste";
@@ -3610,6 +3610,7 @@
         `<b>Läuft bald ab:</b> ${esc(tage)} Tage vor dem Ende (Zahnrad) steht die Garantie in Orange oben in der Liste und im peBs Assistenten unter „Garantie läuft bald ab“: Jetzt ist die Zeit, das Gerät zu prüfen und Mängel zu melden. „Garantiefall“ dort (oder beim Bearbeiten) notiert, was gemeldet wurde – das steht dann blau am Eintrag.`,
         !this._d?.aus_geraeten && "<b>Archiv:</b> „Ins Archiv“ für Geräte, die nicht mehr da sind (verkauft, verschenkt, entsorgt) – sie zählen nicht mehr mit, bleiben aber erhalten. „Löschen“ entfernt den Eintrag ganz; die Belege bleiben in Paperless.",
         "<b>Weitergeben:</b> Unter jedem aufgeklappten Eintrag: Kopieren, Teilen, Als Aufgabe (mit dem Garantieende als Frist) und Claude fragen – etwa, wie man einen Garantiefall beim Hersteller meldet.",
+        "<b>✕ zum Leeren:</b> Steht in einem Such- oder Eingabefeld etwas, zeigt es rechts ein ✕ – in Suchfeldern immer, in den anderen Feldern, während du darin schreibst (am Rechner auch beim Darüberfahren). Ein Tipp darauf leert das Feld; ein Suchfeld leert sich, ohne dass die Tastatur aufgeht. Strg+Z holt den Text gleich danach zurück. Datum und Uhrzeit haben kein ✕.",
         "<b>Ansicht bleibt stehen:</b> Was du antippst, bleibt an seiner Stelle auf dem Bildschirm – auch wenn die Karte neu zeichnet. Aufgeklapptes rollt nur so weit ins Bild, dass sein Anfang zu sehen ist. Sobald du selbst rollst, hält die Karte nichts mehr fest.",
       ]);
     }
