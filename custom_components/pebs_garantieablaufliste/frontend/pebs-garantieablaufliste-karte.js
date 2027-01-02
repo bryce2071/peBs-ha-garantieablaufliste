@@ -15,7 +15,7 @@
  */
 (() => {
   const TAG = "pebs-garantieablaufliste-karte";
-  const VERSION = "2.5.1";
+  const VERSION = "2.5.2";
   if (customElements.get(TAG)) return;
   const DOMAIN = "pebs_garantieablaufliste";
   const HERKUNFT = "peBs Garantieablaufliste";
@@ -4021,7 +4021,7 @@
 
     async _ansichtLaden(v) {
       try {
-        const s = await this._hass.callWS({ type: "auth/sign_path", path: `${BELEG_URL}/${v.pid}`, expires: 120 });
+        const s = await this._hass.callWS({ type: "auth/sign_path", path: `${BELEG_URL}/${v.pid}`, expires: 3600 });
         const antwort = await fetch(s.path);
         if (!antwort.ok) throw new Error((await antwort.text().catch(() => "")).slice(0, 200) || `Fehler ${antwort.status}`);
         const typ = (antwort.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
@@ -4286,7 +4286,7 @@
     async _a_belegOeffnen(pid) {
       const fenster = window.open("", "_blank");
       try {
-        const s = await this._hass.callWS({ type: "auth/sign_path", path: `${BELEG_URL}/${Number(pid)}`, expires: 300 });
+        const s = await this._hass.callWS({ type: "auth/sign_path", path: `${BELEG_URL}/${Number(pid)}`, expires: 3600 });
         if (fenster) {
           fenster.opener = null;
           fenster.location.href = s.path;
